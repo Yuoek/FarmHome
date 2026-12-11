@@ -1,5 +1,7 @@
 # FarmHome Go Service
 
+发布版本：`1.0.0`。
+
 本目录是可独立构建、部署和上传 GitHub 的 Go 项目。版本、农棚动态和传感示例默认读取 `data/`，也可通过环境变量指向外部 Hugo 内容目录。
 
 
@@ -199,7 +201,7 @@ CPU/NPU/GPU 节点并查看探测状态；添加设备时可选 PC ROS 视频桥
 版本信息默认读取 `data/version.md`，正文使用：
 
 ```md
-{{< version code="33" name="1.22.0" >}}
+{{< version code="1" name="1.0.0" >}}
 更新内容
 {{< /version >}}
 ```

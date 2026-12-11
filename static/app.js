@@ -825,7 +825,7 @@
 
   function renderRuntimeFooter() {
     const footer = ensureRuntimeFooter();
-    const version = versionNotice.release?.versionName || "1.19.0";
+    const version = versionNotice.release?.versionName || "1.0.0";
     footer.querySelector("[data-site-copyright]").textContent = t("footer.copyright", { year: siteStartedYear });
     footer.querySelector("[data-site-version]").textContent = t("footer.version", { version });
     footer.querySelector("[data-site-companion]").textContent = t("footer.companion");

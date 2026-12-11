@@ -3,7 +3,7 @@ title: FarmHome 版本信息
 date: 2026-12-10T23:55:00+08:00
 ---
 
-{{< version code="33" name="1.22.0" >}}
+{{< version code="1" name="1.0.0" >}}
 Dear Sophiw:
 12 月 31 日去北京看电影跨年 🎬
 可爱的洛洛 🐶
