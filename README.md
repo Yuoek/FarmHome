@@ -2,6 +2,8 @@
 
 发布版本：`1.0.0`。
 
+正式部署域名：`https://farmhome.yuoek.icu`。
+
 本目录是可独立构建、部署和上传 GitHub 的 Go 项目。版本、农棚动态和传感示例默认读取 `data/`，也可通过环境变量指向外部 Hugo 内容目录。
 
 
@@ -43,11 +45,11 @@ go run .
 ```dotenv
 ANUBIS_COOKIE_SECURE=true
 ANUBIS_TRUST_PROXY_HEADERS=true
-ANUBIS_REDIRECT_DOMAINS=https://farmhome.example.com
+ANUBIS_REDIRECT_DOMAINS=https://farmhome.yuoek.icu
 ED25519_PRIVATE_KEY_HEX=<openssl rand -hex 32>
 ```
 
-完整策略、部署脚本和 Compose 示例位于 `deploy/anubis/`。
+生产 Caddy 入口配置位于 `deploy/Caddyfile`，完整策略、部署脚本和 Compose 示例位于 `deploy/anubis/`。
 
 版本按钮会先使用浏览器缓存立即打开版本与农棚动态，再在后台刷新接口内容，避免菜单点击被网络请求阻塞。
 

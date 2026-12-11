@@ -42,12 +42,14 @@ go run .
 ```dotenv
 ANUBIS_COOKIE_SECURE=true
 ANUBIS_TRUST_PROXY_HEADERS=true
-ANUBIS_REDIRECT_DOMAINS=https://farmhome.example.com
+ANUBIS_REDIRECT_DOMAINS=https://farmhome.yuoek.icu
 ED25519_PRIVATE_KEY_HEX=<openssl rand -hex 32>
 ```
 
-生产环境应使用持久化验证存储；多实例必须共享相同的签名密钥。示例反向代理配置见
-[Caddyfile.example](./Caddyfile.example)。
+生产环境应使用持久化验证存储；多实例必须共享相同的签名密钥。可直接使用仓库根目录的
+[`deploy/Caddyfile`](../Caddyfile) 作为 `https://farmhome.yuoek.icu` 的 Caddy 入口配置，
+并将 [`.env.production.example`](./.env.production.example) 复制为不会提交到 Git 的
+`.env.production` 后填入持久化 `ED25519_PRIVATE_KEY_HEX`。
 
 ## 当前机器人策略
 

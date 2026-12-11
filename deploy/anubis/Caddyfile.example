@@ -1,8 +1,8 @@
 # Public HTTPS example:
 # Internet -> Caddy (TLS) -> FarmHome Go public (127.0.0.1:8091)
 #          -> Anubis (127.0.0.1:8923) -> FarmHome Go internal (127.0.0.1:18091)
-farmhome.example.com {
-    tls admin@example.com
+farmhome.yuoek.icu {
+    tls yuoek@yuoek.icu
 
     reverse_proxy 127.0.0.1:8091 {
         header_up X-Real-IP {remote_host}

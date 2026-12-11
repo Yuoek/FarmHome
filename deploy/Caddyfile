@@ -1,0 +1,12 @@
+# Public HTTPS example:
+# Internet -> Caddy (TLS) -> FarmHome Go public (127.0.0.1:8091)
+#          -> Anubis (127.0.0.1:8923) -> FarmHome Go internal (127.0.0.1:18091)
+farmhome.yuoek.icu {
+    tls yuoek@yuoek.icu
+
+    reverse_proxy 127.0.0.1:8091 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Http-Version {http.request.proto}
+        header_up X-TLS-SNI-Name {tls_server_name}
+    }
+}
