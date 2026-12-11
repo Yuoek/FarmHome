@@ -55,7 +55,7 @@ IP 摄像头、ROS 图像话题以及远端 CPU、NPU、GPU 节点。
 ## 预览
 
 <p align="center">
-  <img src="./internal/farmhome/static/farmhome.png" width="860" alt="FarmHome 巴哥守望员主视觉">
+  <img src="./internal/farmhome/static/luoluo.png" width="860" alt="FarmHome 巴哥守望员主视觉">
 </p>
 
 <p align="center">
