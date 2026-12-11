@@ -1,0 +1,29 @@
+# Build outputs
+/farmguard
+*.exe
+*.test
+*.out
+*.log
+
+# Runtime state (created on first launch)
+/camera_devices.json
+/inference_nodes.json
+/users.json
+/browser_alerts.json
+/site_runtime.json
+/browser_alert_snaps/
+.*.tmp
+.camera-devices-*.tmp
+.inference-nodes-*.tmp
+.farm-users-*.tmp
+.browser-alerts-*.tmp
+.site-runtime-*.tmp
+
+# Local configuration and caches
+.env
+deploy/anubis/.env
+*.pid
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

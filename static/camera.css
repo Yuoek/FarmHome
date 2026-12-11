@@ -1,0 +1,1998 @@
+.page-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.add-camera-button {
+  min-height: 37px;
+  border-radius: 999px;
+  padding: 0 16px;
+}
+
+.add-camera-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.camera-picker {
+  min-height: 37px;
+  padding: 0 6px 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--pill-bg);
+  font-size: 9px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.camera-picker select {
+  max-width: 185px;
+  min-height: 28px;
+  padding: 0 23px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  background-color: transparent;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.camera-picker select:focus {
+  outline: 0;
+}
+
+.camera-yard {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.42fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.camera-yard-art {
+  position: relative;
+  min-height: 238px;
+  overflow: hidden;
+  border: 1px solid rgba(103, 123, 70, 0.12);
+  border-radius: var(--radius);
+  background: #e7efc2;
+  box-shadow: var(--shadow);
+}
+
+.camera-yard-art > img {
+  width: 100%;
+  height: 100%;
+  min-height: 238px;
+  display: block;
+  object-fit: cover;
+}
+
+.camera-yard-art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 52%;
+  background: linear-gradient(transparent, rgba(22, 54, 31, 0.76));
+  pointer-events: none;
+}
+
+.camera-yard-caption {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  left: 22px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  color: #fffdf2;
+}
+
+.camera-yard-caption strong {
+  max-width: 360px;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.yard-kicker {
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.camera-yard-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: visible;
+  background:
+    radial-gradient(circle at 96% 4%, rgba(231, 169, 60, 0.14), transparent 15rem),
+    var(--card);
+}
+
+.camera-yard-panel .card-head {
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.camera-yard-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.mini-chick {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(231, 169, 60, 0.24);
+  border-radius: 50%;
+  background: #fff5cc;
+}
+
+.mini-chick img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  transform: translateY(5px);
+}
+
+.camera-refresh {
+  flex: 0 0 auto;
+}
+
+.camera-strip {
+  min-height: 123px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 210px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.camera-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.5), transparent),
+    var(--card-soft);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+html[data-theme="dark"] .camera-card {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.025), transparent),
+    var(--card-soft);
+}
+
+.camera-card:hover {
+  border-color: rgba(132, 151, 92, 0.35);
+  transform: translateY(-1px);
+}
+
+.camera-card.active {
+  border-color: rgba(132, 151, 92, 0.55);
+  box-shadow: 0 8px 24px rgba(103, 123, 70, 0.12);
+}
+
+.camera-card.active::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lime), var(--green-2));
+}
+
+.camera-select {
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 40px 13px 14px;
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.camera-avatar {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--green);
+  background: rgba(132, 151, 92, 0.1);
+}
+
+.camera-avatar svg {
+  width: 19px;
+  height: 19px;
+}
+
+.camera-card.active .camera-avatar {
+  color: var(--button-green-ink);
+  background: linear-gradient(145deg, #e3ebc4, var(--button-green));
+  box-shadow: 0 6px 16px rgba(70, 103, 77, 0.12);
+}
+
+.camera-copy {
+  min-width: 0;
+}
+
+.camera-copy strong {
+  display: block;
+  overflow: hidden;
+  margin-bottom: 5px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.camera-copy code {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.camera-mode-tag {
+  width: fit-content;
+  margin-top: 5px;
+  padding: 2px 6px;
+  display: block;
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(132, 151, 92, 0.09);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.camera-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.camera-state .dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px rgba(155, 163, 155, 0.12);
+}
+
+.camera-state .dot.online {
+  box-shadow: 0 0 0 2px rgba(157, 178, 110, 0.13);
+}
+
+.camera-delete {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.camera-delete svg {
+  width: 14px;
+  height: 14px;
+}
+
+.camera-delete:hover {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.camera-empty {
+  grid-column: 1 / -1;
+  min-height: 106px;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px dashed rgba(132, 151, 92, 0.28);
+  border-radius: 14px;
+  color: var(--muted);
+  background: rgba(183, 215, 110, 0.055);
+}
+
+.camera-empty img {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.camera-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.camera-empty span {
+  display: block;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.camera-empty .button {
+  min-height: 31px;
+  margin-top: 8px;
+  padding: 0 10px;
+  font-size: 9px;
+}
+
+.camera-yard-tip {
+  min-height: 38px;
+  margin-top: auto;
+  padding: 9px 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.camera-yard-tip > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  color: var(--green-2);
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.camera-dialog {
+  width: min(860px, calc(100vw - 28px));
+  max-height: min(760px, calc(100dvh - 28px));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--card-solid);
+  box-shadow: 0 34px 100px rgba(8, 29, 16, 0.42);
+}
+
+.camera-dialog::backdrop {
+  background: rgba(8, 20, 12, 0.58);
+  backdrop-filter: blur(7px);
+}
+
+.camera-dialog-form {
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: minmax(260px, 0.76fr) minmax(0, 1.24fr);
+}
+
+.camera-dialog-visual {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  background: #dbe8a9;
+}
+
+.camera-dialog-visual > img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 56% center;
+}
+
+.camera-dialog-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 62, 35, 0.02), rgba(15, 47, 27, 0.65));
+  pointer-events: none;
+}
+
+.camera-dialog-chick {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2;
+  width: 118px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 28px;
+  background: rgba(255, 250, 225, 0.82);
+  box-shadow: 0 16px 38px rgba(27, 50, 30, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+.camera-dialog-chick img {
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+}
+
+.camera-dialog-badge {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 2;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 254, 240, 0.72);
+  border-radius: 999px;
+  color: var(--button-green-ink);
+  background: rgba(238, 241, 207, 0.82);
+  backdrop-filter: blur(8px);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+}
+
+.camera-dialog-content {
+  position: relative;
+  max-height: min(760px, calc(100dvh - 28px));
+  padding: 39px 42px 32px;
+  overflow: auto;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  padding: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  color: var(--green-deep);
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  cursor: pointer;
+  isolation: isolate;
+  filter: none;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.dialog-close::before,
+.dialog-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2.2px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.dialog-close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.dialog-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.dialog-close svg {
+  display: none;
+}
+
+.dialog-close:hover {
+  color: var(--green);
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  transform: scale(1.08);
+}
+
+.dialog-close:active {
+  transform: scale(0.94);
+}
+
+.dialog-close:focus-visible {
+  color: var(--green);
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  transform: scale(1.08);
+}
+
+.camera-dialog-content h2 {
+  margin: 8px 0 7px;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.camera-dialog-subtitle {
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.camera-form-field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.camera-form-field label {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.camera-form-field input,
+.camera-form-field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  background: var(--input-bg);
+  font-size: 12px;
+}
+
+.camera-form-field input:focus,
+.camera-form-field select:focus {
+  border-color: var(--green-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(103, 123, 70, 0.1);
+}
+
+.camera-mode-field {
+  margin-top: 14px;
+}
+
+.camera-address-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.camera-auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+.camera-port-field input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.camera-field-help {
+  margin: 7px 0 13px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.camera-tls-option {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.camera-tls-option input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--green-2);
+}
+
+.camera-tls-option span {
+  display: grid;
+  gap: 1px;
+}
+
+.camera-tls-option strong {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.qr-entry {
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px dashed rgba(132, 151, 92, 0.3);
+  border-radius: 13px;
+  background: rgba(183, 215, 110, 0.075);
+}
+
+.qr-entry-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--green);
+  background: rgba(132, 151, 92, 0.12);
+}
+
+.qr-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.qr-entry-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+}
+
+.qr-entry-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.qr-entry .button {
+  min-height: 34px;
+  flex: 0 0 auto;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
+.qr-scanner {
+  position: relative;
+  min-height: 210px;
+  margin-top: 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  color: #fff;
+  background: #101812;
+}
+
+.qr-scanner[hidden] {
+  display: none;
+}
+
+.qr-scanner video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-scanner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 35%, rgba(4, 12, 7, 0.58));
+  pointer-events: none;
+}
+
+.qr-scanner-frame {
+  position: relative;
+  z-index: 2;
+  width: 135px;
+  height: 135px;
+  border: 2px solid var(--lime);
+  border-radius: 17px;
+  box-shadow: 0 0 0 500px rgba(0, 0, 0, 0.12);
+}
+
+.qr-scanner-frame::before,
+.qr-scanner-frame::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  left: 18px;
+  height: 1px;
+  background: rgba(183, 215, 110, 0.75);
+  animation: qrScan 1.8s ease-in-out infinite;
+}
+
+.qr-scanner-frame::before {
+  top: 18px;
+}
+
+.qr-scanner-frame::after {
+  bottom: 18px;
+}
+
+.qr-scanner-status {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  left: 15px;
+  z-index: 3;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  font-size: 9px;
+}
+
+.qr-scanner .button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  min-height: 31px;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(4, 12, 7, 0.48);
+  font-size: 9px;
+}
+
+.camera-form-message {
+  min-height: 17px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.camera-form-message.error {
+  color: var(--red);
+}
+
+.camera-form-message.ok {
+  color: var(--green-2);
+}
+
+.camera-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.camera-dialog-actions .button {
+  min-width: 96px;
+}
+
+.camera-dialog-actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes qrScan {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(97px);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1060px) {
+  .camera-yard {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-yard-art {
+    min-height: 200px;
+  }
+
+  .camera-yard-art > img {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-heading-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .camera-picker {
+    max-width: 100%;
+  }
+
+  .camera-picker select {
+    max-width: 138px;
+  }
+
+  .camera-strip {
+    grid-template-columns: 1fr;
+    max-height: 285px;
+  }
+
+  .camera-yard-tip {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .camera-yard-tip > span:nth-child(2) {
+    flex-basis: calc(100% - 29px);
+  }
+
+  .text-button {
+    margin-left: 23px;
+  }
+
+  .camera-dialog {
+    width: min(100vw - 16px, 560px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 20px;
+  }
+
+  .camera-dialog-form {
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .camera-dialog-visual {
+    min-height: 126px;
+    max-height: 126px;
+  }
+
+  .camera-dialog-chick {
+    right: 15px;
+    bottom: -8px;
+    width: 90px;
+    height: 90px;
+    border-radius: 22px;
+  }
+
+  .camera-dialog-chick img {
+    width: 94px;
+    height: 94px;
+  }
+
+  .camera-dialog-badge {
+    top: 14px;
+    left: 15px;
+  }
+
+  .camera-dialog-content {
+    max-height: calc(100dvh - 142px);
+    padding: 25px 20px 21px;
+  }
+
+  .camera-dialog-content h2 {
+    font-size: 27px;
+  }
+
+  .camera-dialog-subtitle {
+    margin-bottom: 19px;
+  }
+
+  .qr-entry {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 430px) {
+  .page-heading-actions .connection-pill {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .add-camera-button {
+    padding: 0 12px;
+    font-size: 11px;
+  }
+
+  .camera-yard-art {
+    min-height: 164px;
+  }
+
+  .camera-yard-art > img {
+    min-height: 164px;
+  }
+
+  .camera-yard-caption {
+    right: 16px;
+    bottom: 14px;
+    left: 16px;
+  }
+
+  .camera-yard-caption strong {
+    font-size: 15px;
+  }
+
+  .camera-yard-panel .card-head {
+    padding-top: 13px;
+    padding-bottom: 13px;
+  }
+
+  .camera-refresh {
+    display: none;
+  }
+
+  .camera-address-row {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-auth-row {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-port-field {
+    width: 105px;
+  }
+
+  .qr-entry {
+    flex-direction: column;
+  }
+
+  .qr-entry .button {
+    align-self: stretch;
+  }
+}
+
+
+/* Video source and inference configuration share the same calm App palette. */
+.ros-topic-picker {
+  margin: 4px 0 12px;
+  padding: 12px;
+  display: grid;
+  gap: 9px;
+  border: 1px solid rgba(132, 151, 92, 0.2);
+  border-radius: 14px;
+  background: rgba(183, 215, 110, 0.075);
+}
+
+.ros-topic-picker[hidden] {
+  display: none;
+}
+
+.ros-topic-actions,
+.ros-topic-buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.ros-topic-actions span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.ros-topic-actions .button,
+.ros-topic-buttons .button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 10px;
+}
+
+.ros-topic-note {
+  min-height: 17px;
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ros-topic-note.error {
+  color: var(--red);
+}
+
+.ros-topic-buttons .button {
+  flex: 1;
+}
+
+.inference-card-head {
+  min-height: 58px;
+}
+
+.inference-card-head .button {
+  min-height: 33px;
+  padding: 0 11px;
+  font-size: 10px;
+}
+
+.node-list {
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.node-empty {
+  min-height: 76px;
+  padding: 15px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line);
+  border-radius: 13px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+}
+
+.node-empty.error {
+  color: var(--red);
+}
+
+.node-item {
+  min-width: 0;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card-soft);
+}
+
+.node-engine {
+  width: 42px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--green);
+  background: rgba(132, 151, 92, 0.11);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.node-engine.npu {
+  color: #986015;
+  background: rgba(231, 169, 60, 0.14);
+}
+
+.node-engine.gpu {
+  color: #7a5060;
+  background: rgba(193, 107, 133, 0.12);
+}
+
+.node-copy {
+  min-width: 0;
+}
+
+.node-copy strong,
+.node-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-copy strong {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.node-copy span {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+}
+
+.node-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.node-state .dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px rgba(155, 163, 155, 0.12);
+}
+
+.node-dialog {
+  width: min(650px, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 23px;
+  color: var(--ink);
+  background: var(--card-solid);
+  box-shadow: 0 34px 100px rgba(8, 29, 16, 0.42);
+}
+
+.node-dialog::backdrop {
+  background: rgba(8, 20, 12, 0.58);
+  backdrop-filter: blur(7px);
+}
+
+.node-dialog-form {
+  padding: 30px 32px 26px;
+}
+
+.node-dialog-head {
+  position: relative;
+  padding-right: 43px;
+}
+
+.node-dialog-head h2 {
+  margin: 7px 0 8px;
+  font-size: 27px;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.node-dialog-head p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.node-fields {
+  display: grid;
+  gap: 9px;
+}
+
+.node-field {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.68fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-soft);
+}
+
+.node-field > span {
+  min-width: 0;
+}
+
+.node-field strong,
+.node-field small {
+  display: block;
+}
+
+.node-field strong {
+  margin-bottom: 3px;
+  color: var(--green);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.node-field small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.node-field input {
+  width: 100%;
+  min-height: 41px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--input-bg);
+  font-size: 11px;
+}
+
+.node-field input:focus {
+  border-color: var(--green-2);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(103, 123, 70, 0.1);
+}
+
+.node-tls-option {
+  margin: 14px 0 0;
+}
+
+.node-dialog-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.node-dialog-actions .button {
+  min-width: 112px;
+}
+
+@media (max-width: 720px) {
+  .node-dialog {
+    width: min(100vw - 16px, 560px);
+    border-radius: 19px;
+  }
+
+  .node-dialog-form {
+    padding: 24px 18px 20px;
+  }
+
+  .node-field {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .node-item {
+    grid-template-columns: 39px minmax(0, 1fr);
+  }
+
+  .node-state {
+    grid-column: 2;
+  }
+}
+
+
+/* Cream-glass dialogs for the flat overview. */
+dialog.camera-dialog,
+dialog.node-dialog {
+  color: var(--ink);
+  border: 1px solid rgba(244, 244, 220, 0.84);
+  border-radius: 28px;
+  background: rgba(254, 252, 242, 0.84);
+  box-shadow: 0 40px 130px rgba(48, 75, 54, 0.3);
+  backdrop-filter: blur(30px) saturate(1.22);
+  -webkit-backdrop-filter: blur(30px) saturate(1.22);
+}
+
+dialog.camera-dialog::backdrop,
+dialog.node-dialog::backdrop {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(222, 234, 199, 0.22), transparent 30rem),
+    rgba(24, 34, 26, 0.48);
+  backdrop-filter: blur(18px) saturate(0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(0.92);
+}
+
+dialog.camera-dialog .camera-dialog-form {
+  background: rgba(253, 252, 242, 0.18);
+}
+
+dialog.camera-dialog .camera-dialog-visual {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-right: 1px solid rgba(255, 255, 255, 0.36);
+  background:
+    radial-gradient(circle at 52% 42%, rgba(255, 254, 247, 0.92), transparent 13rem),
+    linear-gradient(145deg, rgba(248, 249, 231, 0.92), rgba(213, 227, 183, 0.88)),
+    url("/assets/pug-garden-backdrop.png") center / cover no-repeat;
+}
+
+dialog.camera-dialog .camera-dialog-visual::after {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.3), transparent 11rem),
+    linear-gradient(180deg, transparent 55%, rgba(61, 91, 59, 0.17));
+}
+
+.camera-dialog-pug {
+  position: relative;
+  z-index: 2;
+  width: min(75%, 285px);
+  aspect-ratio: 1;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.64);
+  border-radius: 50%;
+  background: rgba(255, 253, 247, 0.38);
+  box-shadow:
+    0 30px 70px rgba(52, 74, 44, 0.2),
+    0 0 0 22px rgba(255, 253, 247, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.camera-dialog-pug img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.camera-dialog-note {
+  position: absolute;
+  right: 24px;
+  bottom: 26px;
+  left: 24px;
+  z-index: 3;
+  padding: 15px 16px;
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  border-radius: 17px;
+  background: rgba(255, 253, 247, 0.5);
+  box-shadow: 0 14px 38px rgba(47, 68, 40, 0.1);
+  backdrop-filter: blur(20px);
+}
+
+.camera-dialog-note span {
+  color: var(--green-deep);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.camera-dialog-note strong {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.42;
+}
+
+dialog.camera-dialog .camera-dialog-content {
+  background: rgba(253, 252, 242, 0.18);
+}
+
+dialog.camera-dialog .camera-dialog-badge {
+  border-color: rgba(255, 254, 240, 0.78);
+  color: var(--green-deep);
+  background: rgba(245, 247, 224, 0.72);
+  backdrop-filter: blur(16px);
+}
+
+dialog.camera-dialog .camera-form-field input,
+dialog.camera-dialog .camera-form-field select,
+dialog.camera-dialog .qr-entry,
+dialog.camera-dialog .qr-scanner {
+  background-color: rgba(255, 254, 246, 0.78);
+}
+
+dialog.camera-dialog .dialog-close,
+dialog.node-dialog .dialog-close {
+  border: none !important;
+  color: var(--green-deep);
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+dialog.camera-dialog .dialog-close:hover,
+dialog.node-dialog .dialog-close:hover {
+  color: var(--green);
+  background: transparent;
+}
+
+dialog.camera-dialog .camera-dialog-actions,
+dialog.node-dialog .node-dialog-actions {
+  border-top-color: rgba(130, 139, 87, 0.14);
+}
+
+dialog.node-dialog .node-dialog-form {
+  background: rgba(253, 252, 242, 0.22);
+}
+
+dialog.node-dialog .node-field input,
+dialog.node-dialog .node-tls-option {
+  background-color: rgba(255, 254, 246, 0.74);
+}
+
+html[data-theme="dark"] dialog.camera-dialog,
+html[data-theme="dark"] dialog.node-dialog {
+  color: var(--ink);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(51, 54, 41, 0.86);
+}
+
+html[data-theme="dark"] dialog.camera-dialog .camera-dialog-visual {
+  border-right-color: rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 52% 42%, rgba(92, 99, 72, 0.78), transparent 13rem),
+    linear-gradient(145deg, rgba(70, 68, 45, 0.88), rgba(57, 68, 46, 0.86)),
+    url("/assets/pug-garden-backdrop.png") center / cover no-repeat;
+}
+
+html[data-theme="dark"] .camera-dialog-note,
+html[data-theme="dark"] dialog.camera-dialog .camera-dialog-badge,
+html[data-theme="dark"] dialog.camera-dialog .dialog-close,
+html[data-theme="dark"] dialog.node-dialog .dialog-close {
+  background: rgba(58, 62, 47, 0.68);
+}
+
+html[data-theme="dark"] dialog.camera-dialog .dialog-close,
+html[data-theme="dark"] dialog.node-dialog .dialog-close {
+  color: #fff7df;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none;
+}
+
+html[data-theme="dark"] dialog.camera-dialog .dialog-close:hover,
+html[data-theme="dark"] dialog.node-dialog .dialog-close:hover {
+  color: #ffffff;
+  background: transparent;
+}
+
+html[data-theme="dark"] dialog.camera-dialog .camera-form-field input,
+html[data-theme="dark"] dialog.camera-dialog .camera-form-field select,
+html[data-theme="dark"] dialog.camera-dialog .qr-entry,
+html[data-theme="dark"] dialog.camera-dialog .qr-scanner,
+html[data-theme="dark"] dialog.node-dialog .node-field input,
+html[data-theme="dark"] dialog.node-dialog .node-tls-option {
+  background-color: rgba(49, 52, 39, 0.74);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  dialog.camera-dialog,
+  dialog.node-dialog {
+    background: #fffdf7;
+  }
+
+  html[data-theme="dark"] dialog.camera-dialog,
+  html[data-theme="dark"] dialog.node-dialog {
+    background: #293329;
+  }
+}
+
+@media (max-width: 720px) {
+  dialog.camera-dialog,
+  dialog.node-dialog {
+    border-radius: 21px;
+  }
+
+  dialog.camera-dialog .camera-dialog-visual {
+    min-height: 230px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+  }
+
+  .camera-dialog-pug {
+    width: min(165px, 45vw);
+  }
+
+  .camera-dialog-note {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    padding: 12px 13px;
+  }
+}
+
+/* One continuous frosted surface: no inner cards or detached modules. */
+dialog.camera-dialog,
+dialog.node-dialog {
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  background:
+    linear-gradient(150deg, rgba(255, 254, 246, 0.5), rgba(235, 242, 216, 0.4) 52%, rgba(221, 233, 198, 0.34));
+  box-shadow: 0 42px 140px rgba(61, 76, 46, 0.3);
+  backdrop-filter: blur(46px) saturate(1.22);
+  -webkit-backdrop-filter: blur(46px) saturate(1.22);
+}
+
+dialog.camera-dialog::backdrop,
+dialog.node-dialog::backdrop {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(235, 243, 215, 0.24), transparent 32rem),
+    rgba(43, 51, 35, 0.3);
+  backdrop-filter: blur(12px) saturate(0.95);
+  -webkit-backdrop-filter: blur(12px) saturate(0.95);
+}
+
+dialog.camera-dialog .camera-dialog-form,
+dialog.camera-dialog .camera-dialog-content,
+dialog.node-dialog .node-dialog-form {
+  background: transparent;
+}
+
+dialog.camera-dialog .camera-dialog-visual {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  background:
+    radial-gradient(circle at 52% 42%, rgba(255, 254, 244, 0.46), transparent 14rem),
+    linear-gradient(120deg, rgba(255, 254, 244, 0.22), rgba(221, 233, 198, 0.14) 62%, transparent),
+    url("/assets/pug-garden-backdrop.png") center / cover no-repeat;
+}
+
+dialog.camera-dialog .camera-dialog-visual::after {
+  background: linear-gradient(90deg, transparent 60%, rgba(255, 254, 245, 0.12));
+}
+
+dialog.camera-dialog .camera-dialog-pug {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+dialog.camera-dialog .camera-dialog-note {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+dialog.camera-dialog .camera-dialog-badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--green-deep);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+dialog.camera-dialog .camera-form-field input,
+dialog.camera-dialog .camera-form-field select,
+dialog.node-dialog .node-field input {
+  border-color: rgba(255, 255, 255, 0.44);
+  background: rgba(255, 254, 246, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.32) inset;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+dialog.camera-dialog .qr-entry {
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid rgba(120, 135, 86, 0.17);
+  border-bottom: 1px solid rgba(120, 135, 86, 0.17);
+  border-radius: 0;
+  background: transparent;
+}
+
+dialog.node-dialog .node-fields {
+  gap: 0;
+}
+
+dialog.node-dialog .node-field {
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(120, 135, 86, 0.18);
+  border-radius: 0;
+  background: transparent;
+}
+
+dialog.node-dialog .node-field:first-child {
+  border-top: 1px solid rgba(120, 135, 86, 0.18);
+}
+
+dialog.node-dialog .node-tls-option {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(120, 135, 86, 0.14);
+  background: transparent;
+}
+
+dialog.camera-dialog .camera-dialog-actions,
+dialog.node-dialog .node-dialog-actions {
+  border-top: 0;
+}
+
+dialog.camera-dialog .camera-dialog-actions .button,
+dialog.node-dialog .node-dialog-actions .button {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(255, 254, 245, 0.3);
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+dialog.camera-dialog .camera-dialog-actions .button:hover,
+dialog.node-dialog .node-dialog-actions .button:hover {
+  background: rgba(255, 254, 245, 0.5);
+}
+
+html[data-theme="dark"] dialog.camera-dialog,
+html[data-theme="dark"] dialog.node-dialog {
+  border-color: rgba(255, 255, 255, 0.13);
+  background:
+    linear-gradient(150deg, rgba(57, 59, 43, 0.58), rgba(48, 54, 39, 0.46) 52%, rgba(42, 49, 35, 0.42));
+  box-shadow: 0 42px 150px rgba(0, 0, 0, 0.44);
+}
+
+html[data-theme="dark"] dialog.camera-dialog::backdrop,
+html[data-theme="dark"] dialog.node-dialog::backdrop {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(132, 151, 92, 0.12), transparent 32rem),
+    rgba(14, 17, 11, 0.42);
+}
+
+html[data-theme="dark"] dialog.camera-dialog .camera-dialog-visual {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 52% 42%, rgba(255, 252, 232, 0.1), transparent 14rem),
+    linear-gradient(120deg, rgba(68, 69, 46, 0.3), rgba(57, 67, 44, 0.18) 62%, transparent),
+    url("/assets/pug-garden-backdrop.png") center / cover no-repeat;
+}
+
+html[data-theme="dark"] dialog.camera-dialog .camera-form-field input,
+html[data-theme="dark"] dialog.camera-dialog .camera-form-field select,
+html[data-theme="dark"] dialog.node-dialog .node-field input {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.065);
+}
+
+html[data-theme="dark"] dialog.camera-dialog .qr-entry,
+html[data-theme="dark"] dialog.node-dialog .node-field,
+html[data-theme="dark"] dialog.node-dialog .node-tls-option {
+  border-color: rgba(222, 230, 198, 0.13);
+  background: transparent;
+}
+
+html[data-theme="dark"] dialog.camera-dialog .camera-dialog-actions .button,
+html[data-theme="dark"] dialog.node-dialog .node-dialog-actions .button {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+dialog.camera-dialog,
+dialog.node-dialog {
+  border-color: rgba(255, 255, 255, 0.5);
+  background:
+    linear-gradient(150deg, rgba(255, 254, 246, 0.84), rgba(239, 244, 224, 0.8) 52%, rgba(225, 235, 203, 0.76));
+  backdrop-filter: blur(36px) saturate(1.2);
+  -webkit-backdrop-filter: blur(36px) saturate(1.2);
+}
+
+dialog.camera-dialog::backdrop,
+dialog.node-dialog::backdrop {
+  background: rgba(35, 43, 29, 0.42);
+  backdrop-filter: blur(14px) saturate(0.95);
+  -webkit-backdrop-filter: blur(14px) saturate(0.95);
+}
+
+.qr-scanner button:not(.dialog-close) {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f7faf4 !important;
+  background: rgba(18, 29, 21, 0.38) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+}
+
+.qr-scanner button:not(.dialog-close):hover {
+  background: rgba(32, 47, 35, 0.52) !important;
+}
+
+html[data-theme="dark"] dialog.camera-dialog,
+html[data-theme="dark"] dialog.node-dialog {
+  background:
+    linear-gradient(150deg, rgba(55, 58, 43, 0.9), rgba(47, 53, 39, 0.86) 52%, rgba(41, 49, 36, 0.84));
+}
+
+html[data-theme="dark"] dialog.camera-dialog::backdrop,
+html[data-theme="dark"] dialog.node-dialog::backdrop {
+  background: rgba(12, 16, 10, 0.58);
+}
+
+.camera-yard-panel,
+.camera-card,
+.camera-empty,
+.node-item,
+.node-empty {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.camera-yard-panel {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.camera-card,
+.camera-empty,
+.node-item,
+.node-empty {
+  border-bottom: 1px solid var(--line);
+}
+
+.camera-card:hover,
+.camera-card.active {
+  border-color: var(--line);
+  border-bottom-color: var(--green-2);
+  background: transparent;
+  box-shadow: none;
+}
+
+.node-list {
+  gap: 0;
+}
+
+html[data-theme="dark"] .camera-yard-panel,
+html[data-theme="dark"] .camera-card,
+html[data-theme="dark"] .camera-empty,
+html[data-theme="dark"] .node-item,
+html[data-theme="dark"] .node-empty {
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-page .camera-card,
+.home-page .camera-empty {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-page .camera-card {
+  border-bottom: 1px solid var(--line);
+}
+
+.home-page .camera-card:hover,
+.home-page .camera-card.active {
+  border-color: var(--line);
+  border-bottom-color: var(--green-2);
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Readable metadata and node labels on the shared glass canvas. */
+body:not(.login-page) .camera-copy code,
+body:not(.login-page) .camera-mode-tag,
+body:not(.login-page) .camera-state,
+body:not(.login-page) .node-copy span,
+body:not(.login-page) .node-state,
+body:not(.login-page) .node-engine,
+body:not(.login-page) .text-button {
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+body:not(.login-page) .camera-mode-tag {
+  padding: 3px 7px;
+}
+
+html[data-theme="dark"] body:not(.login-page) .node-engine.npu {
+  color: #f0c77e;
+  background: rgba(231, 169, 60, 0.18);
+}
+
+/* Monitor-side source management. */
+.source-settings-toolbar {
+  min-height: 30px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.source-settings-toolbar > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.source-settings-toolbar .button {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 10px;
+}
+
+.source-settings-strip {
+  min-height: 82px;
+  max-height: 244px;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.source-settings-strip .camera-card {
+  min-width: 0;
+}
+
+.source-settings-strip .camera-select {
+  min-height: 82px;
+  padding: 11px 38px 10px 11px;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 9px;
+}
+
+.source-settings-strip .camera-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.source-settings-strip .camera-copy strong {
+  padding-right: 2px;
+}
+
+.source-settings-strip .source-empty {
+  min-height: 82px;
+}
+
+.source-add-button {
+  min-height: 40px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.source-add-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.monitor-side .inference-card .node-list {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+@media (max-width: 720px) {
+  .source-settings-strip {
+    max-height: 280px;
+  }
+}
+
+.source-settings-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.source-settings-toolbar-actions .button {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.inference-card-toolbar {
+  min-height: 38px;
+  padding: 10px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inference-card-toolbar .button {
+  min-height: 31px;
+  padding: 0 11px;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.inference-card-toolbar span {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.inference-selector {
+  padding: 10px 12px 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.inference-choice {
+  min-height: 34px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--card-soft);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.inference-choice:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: rgba(132, 151, 92, 0.4);
+}
+
+.inference-choice.is-selected {
+  color: var(--button-green-ink);
+  border-color: transparent;
+  background: linear-gradient(145deg, #e5edc8, var(--button-green));
+  box-shadow: 0 6px 18px rgba(70, 103, 77, 0.12);
+}
+
+.inference-choice:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.inference-selection-state {
+  min-height: 16px;
+  margin: 8px 12px 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.inference-selection-state.is-offline {
+  color: var(--red);
+}
+
+.monitor-side .node-item {
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.monitor-side .node-item:hover:not([aria-disabled="true"]),
+.monitor-side .node-item.is-selected {
+  border-bottom-color: var(--green-2);
+  background: rgba(132, 151, 92, 0.06);
+}
+
+.monitor-side .node-item[aria-disabled="true"] {
+  cursor: default;
+}
+
+.detection-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+

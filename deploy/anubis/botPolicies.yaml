@@ -1,0 +1,70 @@
+# Techaro Anubis v1.28.2 policy for FarmHome.
+# Rules are evaluated from top to bottom. ALLOW short-circuits the policy chain.
+bots:
+  - name: farmhome-health
+    path_regex: ^/healthz$
+    action: ALLOW
+
+  - name: farmhome-mobile-api
+    user_agent_regex: ^FarmHome-Android
+    action: ALLOW
+
+  # The browser console uses its own HttpOnly session and API authorization.
+  # Do not inject an HTML challenge into fetch() requests after the page has
+  # already been verified; that breaks JSON parsing and makes buttons appear
+  # unresponsive.
+  - name: farmhome-web-api
+    path_regex: ^/(api/|stream$|snap/)
+    action: ALLOW
+
+  - name: well-known
+    path_regex: ^/\.well-known/.*$
+    action: ALLOW
+
+  - name: favicon
+    path_regex: ^/(favicon\.ico|favicon\.svg|apple-touch-icon.*)$
+    action: ALLOW
+
+  - name: deny-ai-scrapers
+    user_agent_regex: >-
+      (?i)(GPTBot|ChatGPT-User|ClaudeBot|anthropic-ai|CCBot|Bytespider|Amazonbot|PerplexityBot|Google-Extended|Meta-ExternalAgent|Applebot-Extended)
+    action: DENY
+
+  - name: challenge-browser
+    user_agent_regex: >-
+      (?i)Mozilla|Opera
+    action: CHALLENGE
+
+  - name: challenge-automation
+    user_agent_regex: >-
+      (?i)(bot|crawler|spider|scraper|python-requests|curl|wget|httpclient|okhttp|go-http-client)
+    action: CHALLENGE
+
+  - name: challenge-fallback
+    user_agent_regex: .*
+    action: CHALLENGE
+
+dnsbl: false
+
+honeypot:
+  enabled: true
+  implementation: naive
+
+status_codes:
+  CHALLENGE: 200
+  DENY: 200
+
+store:
+  backend: memory
+  parameters: {}
+
+thresholds:
+  - name: allow-zero-weight
+    expression: weight <= 0
+    action: ALLOW
+  - name: challenge-positive-weight
+    expression: weight > 0
+    action: CHALLENGE
+    challenge:
+      difficulty: 4
+      algorithm: fast

@@ -1,0 +1,32 @@
+name: farmhome-anubis
+
+services:
+  anubis:
+    image: ghcr.io/techarohq/anubis:v1.28.2
+    pull_policy: always
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      BIND: "${ANUBIS_BIND:-127.0.0.1:8923}"
+      TARGET: "${FARMHOME_TARGET:-http://127.0.0.1:18091}"
+      POLICY_FNAME: "/data/cfg/botPolicies.yaml"
+      DIFFICULTY: "${ANUBIS_DIFFICULTY:-4}"
+      COOKIE_SECURE: "${ANUBIS_COOKIE_SECURE:-false}"
+      COOKIE_SAME_SITE: "${ANUBIS_COOKIE_SAME_SITE:-Lax}"
+      COOKIE_EXPIRATION_TIME: "${ANUBIS_COOKIE_EXPIRATION_TIME:-168h}"
+      COOKIE_PARTITIONED: "${ANUBIS_COOKIE_PARTITIONED:-false}"
+      SERVE_ROBOTS_TXT: "true"
+      SLOG_LEVEL: "${ANUBIS_LOG_LEVEL:-INFO}"
+      USE_REMOTE_ADDRESS: "false"
+      CUSTOM_REAL_IP_HEADER: "X-FarmHome-Client-IP"
+      REDIRECT_DOMAINS: "${ANUBIS_REDIRECT_DOMAINS:-}"
+      METRICS_BIND: "${ANUBIS_METRICS_BIND:-127.0.0.1:9090}"
+      ED25519_PRIVATE_KEY_HEX: "${ED25519_PRIVATE_KEY_HEX:-}"
+    volumes:
+      - ./botPolicies.yaml:/data/cfg/botPolicies.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "METRICS_BIND=:9090 anubis --healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">橘猫守望员徽标</title>
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#e5f0d6"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5b965"/>
+      <stop offset="1" stop-color="#dc8442"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#badge)"/>
+  <circle cx="412" cy="92" r="46" fill="#f4c95d" opacity=".76"/>
+  <path d="M75 391c68-44 132-35 186 1 67 45 131 30 177-3v123H75Z" fill="#91b56d" opacity=".28"/>
+  <path d="M128 225 147 92l91 71c12-4 25-6 38-6s30 2 44 7l91-70 17 135c27 44 24 111-14 158-30 37-76 58-138 58-60 0-107-21-137-58-38-47-40-112-11-160Z" fill="url(#fur)"/>
+  <path d="m162 119 27 91-60-17Z" fill="#f3cfa0"/>
+  <path d="m350 119-3 96 57-23Z" fill="#f3cfa0"/>
+  <path d="M160 253c18-59 62-84 96-61 35-23 78 2 96 61 13 44-10 116-96 126-87-10-109-82-96-126Z" fill="#f7dbb1"/>
+  <path d="M208 278c18-18 42-18 59 0-18 19-42 19-59 0Zm96 0c18-18 42-18 59 0-18 19-42 19-59 0Z" fill="#443b36"/>
+  <circle cx="244" cy="272" r="7" fill="#fff"/>
+  <circle cx="340" cy="272" r="7" fill="#fff"/>
+  <path d="M278 303c7-5 15-5 22 0l-11 11Z" fill="#c36d58"/>
+  <path d="M289 316c-14 16-29 16-42 2m42-2c14 16 29 16 42 2" fill="none" stroke="#6a4a3d" stroke-width="7" stroke-linecap="round"/>
+  <path d="M196 326H105m24 0-22-20m22 20-22 20m307-20h-91m-24 0 22-20m-22 20 22 20" fill="none" stroke="#fff0d1" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <path d="M307 172h46M322 157v30M295 186l36 20M356 186l-36 20" stroke="#c8753d" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+  <circle cx="352" cy="393" r="32" fill="#f6d45b"/>
+  <path d="m346 370 4-15 9 13" fill="#e56a43"/>
+  <path d="m327 392-22 10 22 9Z" fill="#e6a347"/>
+  <circle cx="348" cy="386" r="3.5" fill="#40382e"/>
+  <circle cx="365" cy="386" r="3.5" fill="#40382e"/>
+</svg>
