@@ -55,7 +55,7 @@ IP 摄像头、ROS 图像话题以及远端 CPU、NPU、GPU 节点。
 ## 预览
 
 <p align="center">
-  <img src="./internal/farmhome/static/farm-guardian-hero.png" width="860" alt="FarmHome 巴哥守望员主视觉">
+  <img src="./internal/farmhome/static/farmhome.png" width="860" alt="FarmHome 巴哥守望员主视觉">
 </p>
 
 <p align="center">
@@ -353,12 +353,3 @@ go test ./internal/farmhome -run TestLiveCameraDiscovery -v
 5. 定期备份 `var/`，升级前先在副本环境验证数据文件兼容性。
 
 ---
-
-<p align="center">
-  <sub>
-    README 首屏与文档结构参考
-    <a href="https://github.com/neovim/neovim">Neovim</a> 与
-    <a href="https://github.com/JuanZoran/Trans.nvim">Trans.nvim</a>；
-    FarmHome 与上述项目无隶属关系。
-  </sub>
-</p>
