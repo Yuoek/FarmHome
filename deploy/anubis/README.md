@@ -18,7 +18,7 @@ Browser -> FarmHome Go public :8091 -> Anubis :8923 -> FarmHome Go internal :180
 
 ```sh
 ./deploy/anubis/install-native.sh
-go run .
+go run ./cmd/farmhome
 ```
 
 打开 http://127.0.0.1:8091/。浏览器首先收到官方 Proof-of-Work 页面，Android

@@ -6,6 +6,9 @@
 *.log
 
 # Runtime state (created on first launch)
+/var/
+
+# Legacy runtime paths retained for old deployments
 /camera_devices.json
 /inference_nodes.json
 /users.json

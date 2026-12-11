@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f0dc">
+  <meta name="description" content="登录洛洛家">
+  <title data-i18n="login.pageTitle">登录 · 洛洛家</title>
+  <link rel="icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-142">
+  <script src="/assets/boot.js?v=1.19.0-ui-142"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=1.19.0-ui-142">
+</head>
+<body class="login-page atlas-login-page atlas-entry-mode">
+  <div class="atlas-scene" aria-hidden="true">
+    <img class="atlas-scene-garden" src="/assets/pug-garden-backdrop.png" alt="">
+    <div class="atlas-scene-pug">
+      <img src="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" alt="">
+    </div>
+    <span class="atlas-scene-ring atlas-scene-ring-one"></span>
+    <span class="atlas-scene-ring atlas-scene-ring-two"></span>
+    <span class="atlas-scene-glow"></span>
+  </div>
+
+  <header class="login-topbar">
+    <a class="brand login-brand" href="/login" aria-label="洛洛家首页" data-i18n-aria="nav.home">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" alt="">
+      </span>
+      <span class="brand-text">
+        <strong data-i18n="brand.name">洛洛家</strong>
+        <small data-i18n="brand.tagline">FARM INTRUSION GUARD</small>
+      </span>
+    </a>
+    <span class="login-topbar-note">FARMHOME · PRIVATE ACCESS</span>
+  </header>
+
+  <div class="login-preferences">
+    <label class="language-control">
+      <span class="sr-only" data-i18n="prefs.language">语言</span>
+      <select id="languageSelect" aria-label="语言" data-i18n-aria="prefs.language">
+        <option value="zh-CN">中文</option>
+        <option value="en">EN</option>
+      </select>
+    </label>
+    <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="切换黑夜模式" data-i18n-aria="prefs.dark">
+      <svg class="sun-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="moon-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20 15.3A8.5 8.5 0 0 1 8.7 4 8.5 8.5 0 1 0 20 15.3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="login-shell">
+    <section class="login-entry" id="loginEntry">
+      <h1 class="sr-only" id="loginHeadline" data-i18n="login.title">回到你的农棚。</h1>
+      <button class="login-enter" id="enterLogin" type="button" aria-label="进入洛洛家登录页" data-i18n-aria="login.enterAria">
+        <span class="login-enter-shimmer" aria-hidden="true"></span>
+        <svg class="login-enter-paw" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+          <ellipse cx="27" cy="37" rx="10" ry="15" transform="rotate(-28 27 37)" fill="currentColor"/>
+          <ellipse cx="50" cy="23" rx="10" ry="16" transform="rotate(-7 50 23)" fill="currentColor"/>
+          <ellipse cx="73" cy="23" rx="10" ry="16" transform="rotate(7 73 23)" fill="currentColor"/>
+          <ellipse cx="96" cy="37" rx="10" ry="15" transform="rotate(28 96 37)" fill="currentColor"/>
+          <path d="M60 43c-16 0-29 11-29 26 0 15 11 25 29 25s29-10 29-25c0-15-13-26-29-26Z" fill="currentColor"/>
+        </svg>
+        <span class="login-enter-label">ENTER</span>
+        <span class="login-enter-caption" data-i18n="login.enterCue">进入农棚</span>
+      </button>
+      <p class="login-entry-caption" data-i18n="login.enterHint">实时画面 · 设备状态 · 安全告警</p>
+    </section>
+
+    <section class="login-panel" id="loginPanel" aria-label="登录或注册" data-i18n-aria="login.modeAria" hidden>
+      <button class="login-back" id="backToEntry" type="button" aria-label="返回入口" data-i18n-aria="login.back">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="login-seal" aria-hidden="true">
+        <img src="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" alt="">
+      </div>
+
+      <div class="login-panel-inner">
+        <div class="login-mode-switch" role="tablist" aria-label="登录或注册" data-i18n-aria="login.modeAria">
+          <button class="active" id="showLogin" type="button" role="tab" aria-selected="true" data-i18n="login.tabLogin">登录</button>
+          <button id="showRegister" type="button" role="tab" aria-selected="false" data-i18n="login.tabRegister">注册</button>
+        </div>
+
+        <div id="loginView">
+          <div class="login-heading">
+            <h2 id="loginTitle" data-i18n="login.welcome">欢迎回来</h2>
+            <p data-i18n="login.instruction">账号验证后进入实时监控台</p>
+          </div>
+
+          <form id="loginForm" class="login-form" novalidate>
+            <div class="form-field">
+              <label for="username" data-i18n="login.username">用户名</label>
+              <input id="username" name="username" type="text" autocomplete="username" maxlength="32" required
+                placeholder="请输入用户名" data-i18n-placeholder="login.usernamePlaceholder">
+            </div>
+            <div class="form-field">
+              <label for="password" data-i18n="login.password">密码</label>
+              <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required
+                  placeholder="请输入密码" data-i18n-placeholder="login.passwordPlaceholder">
+                <button id="togglePassword" class="password-toggle" type="button" aria-label="显示密码" data-i18n-aria="login.showPassword">显示</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="deviceName"><span data-i18n="login.deviceName">设备名称</span><small data-i18n="login.optional">选填</small></label>
+              <input id="deviceName" name="device_name" type="text" maxlength="80"
+                placeholder="例如：门卫平板" data-i18n-placeholder="login.deviceNamePlaceholder">
+              <small class="field-hint" data-i18n="login.deviceHint">设备名称用于在登录设备列表中区分终端。</small>
+            </div>
+            <div class="login-error" id="loginError" role="alert" aria-live="polite"></div>
+            <button class="button login-submit" id="loginSubmit" type="submit">
+              <span data-i18n="login.submit">登录监控台</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <div id="registerView" hidden>
+          <div class="login-heading">
+            <span class="eyebrow" data-i18n="register.badge">创建本棚账号</span>
+            <h2 data-i18n="register.title">加入巡看小队</h2>
+            <p data-i18n="register.instruction">注册后会自动登录，可立即开始配置监控。</p>
+          </div>
+          <form id="registerForm" class="login-form" novalidate>
+            <div class="form-field">
+              <label for="registerUsername" data-i18n="login.username">用户名</label>
+              <input id="registerUsername" name="username" type="text" autocomplete="username" minlength="2" maxlength="32" required
+                placeholder="2–32 个字符" data-i18n-placeholder="register.usernamePlaceholder">
+            </div>
+            <div class="form-field">
+              <label for="registerPassword" data-i18n="login.password">密码</label>
+              <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+                placeholder="至少 8 个字符" data-i18n-placeholder="register.passwordPlaceholder">
+            </div>
+            <div class="form-field">
+              <label for="registerConfirm" data-i18n="register.confirmPassword">确认密码</label>
+              <input id="registerConfirm" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+                placeholder="再次输入密码" data-i18n-placeholder="register.confirmPlaceholder">
+            </div>
+            <div class="login-error" id="registerError" role="alert" aria-live="polite"></div>
+            <button class="button login-submit" id="registerSubmit" type="submit">
+              <span data-i18n="register.submit">注册并登录</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <p class="login-default-hint" data-i18n="login.defaultHint"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="login-footer">
+    <span data-i18n="login.mascotNote">巴哥守望员 · 正在巡看小院</span>
+    <span class="login-footer-dot" aria-hidden="true"></span>
+    <span>FARMHOME 1.19</span>
+  </footer>
+
+  <script src="/assets/i18n.js?v=1.19.0-ui-142"></script>
+  <script src="/assets/app.js?v=1.19.0-ui-142"></script>
+  <script src="/assets/login.js?v=1.19.0-ui-142"></script>
+</body>
+</html>
