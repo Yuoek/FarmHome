@@ -1970,6 +1970,132 @@ html[data-theme="dark"] body:not(.login-page) .node-engine.npu {
   color: var(--red);
 }
 
+.inference-model-field {
+  margin: 10px 12px 0;
+  padding: 10px 11px;
+  display: grid;
+  grid-template-columns: minmax(72px, auto) 1fr;
+  align-items: center;
+  gap: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-soft);
+}
+
+.inference-model-field[hidden] {
+  display: none;
+}
+
+.inference-model-field > span {
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.inference-model-field select {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--input-bg);
+}
+
+.inference-model-field small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.owner-recognition-switch {
+  margin-top: 8px;
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card-soft);
+}
+
+.owner-recognition-switch > span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.owner-recognition-switch strong {
+  color: var(--ink);
+  font-size: 10px;
+}
+
+.owner-recognition-switch small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.owner-actions {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.owner-actions .button,
+.owner-actions .owner-file-button {
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.owner-file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: var(--button-radius, 10px);
+  color: var(--button-green-ink);
+  background: linear-gradient(145deg, #e5edc8, var(--button-green));
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.owner-file-button.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.owner-photo-help {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.owner-status {
+  margin: 11px 0 0;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.owner-status.is-error {
+  color: var(--red);
+}
+
+.owner-privacy {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 .monitor-side .node-item {
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease;

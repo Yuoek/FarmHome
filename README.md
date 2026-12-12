@@ -1,310 +1,188 @@
-<p align="center">
-  <img src="./internal/farmhome/static/farm-guardian-mark.png" width="148" alt="FarmHome 洛洛家标志">
-</p>
+# FarmHome · exp
 
-<h1 align="center">FarmHome <sub>洛洛家</sub></h1>
+FarmHome 是一个面向农棚场景的 Go Web 控制台，负责实时画面、环境传感、用户会话、告警追溯以及 CPU / NPU / GPU 推理节点转发。
 
-<p align="center">
-  <strong>农棚智能守望台</strong><br>
-  把实时画面、跨网段接入、CPU / NPU / GPU 推理、环境传感与告警追溯放进同一套 Web 控制台。
-</p>
+当前 `exp` 分支用于展示课程实验版功能：网页可以对 Exp 训练模型执行 CPU 推理、筛选动物目标、切换模型、检测人物，并使用本地主人特征完成家人识别与自动问好。
 
-<p align="center">
-  <a href="https://go.dev/">
-    <img alt="Go 1.22" src="https://img.shields.io/badge/Go-1.22-00ADD8?style=flat-square&logo=go&logoColor=white">
-  </a>
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-6f8f5b?style=flat-square">
-  <img alt="Web Console" src="https://img.shields.io/badge/Web-console-3b6f5b?style=flat-square">
-  <img alt="Camera and ROS" src="https://img.shields.io/badge/video-Camera%20%7C%20ROS-4f7a52?style=flat-square">
-  <img alt="CPU NPU GPU" src="https://img.shields.io/badge/inference-CPU%20%7C%20NPU%20%7C%20GPU-d99e43?style=flat-square">
-  <a href="./deploy/anubis/README.md">
-    <img alt="Protected by Anubis" src="https://img.shields.io/badge/guard-Anubis%20v1.28.2-1f6feb?style=flat-square">
-  </a>
-  <a href="https://farmhome.yuoek.icu">
-    <img alt="Live site" src="https://img.shields.io/badge/live-farmhome.yuoek.icu-2ea043?style=flat-square&logo=googlechrome&logoColor=white">
-  </a>
-</p>
+> [!IMPORTANT]
+> 本分支不包含训练报告、数据集、测试截图、复验结果或模型权重。运行时请通过环境变量提供模型文件路径。`main` 分支继续作为常规发布分支。
 
-<p align="center">
-  <a href="#功能">功能</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#架构">架构</a> ·
-  <a href="#配置">配置</a> ·
-  <a href="#部署">部署</a> ·
-  <a href="#开发">开发</a>
-</p>
+## 实验版功能
 
-FarmHome 是一个面向农棚场景的 Go 服务。它为浏览器和 FarmHome Android 客户端提供统一的视频源、
-推理节点、用户会话、告警记录与环境数据接口；视频来源和推理引擎彼此独立，可以组合使用本机摄像头、
-IP 摄像头、ROS 图像话题以及远端 CPU、NPU、GPU 节点。
+- 三份实验动物权重切换：`yolo26Exp.pt`、`yolo8Exp.pt`、`yolo5Exp.pt`。
+- 检测对象筛选：全部动物、chicken、duck、pig、cow、horse、person。
+- 选择动物目标后，服务端仅返回对应类别。
+- 人物检测使用独立 `person_yolov8n.pt`，不与动物类别混用。
+- 家人识别使用独立开关，不受动物检测对象影响。
+- 家人命中后绘制绿色人脸框并标记“家人”，同时通过浏览器 SpeechSynthesis 问好。
+- 家人框在下一帧不匹配时立即移除；1.5 秒无成功结果自动过期。
+- 支持多张主人照片特征、特征状态查询和清空。
+- 优先使用 InsightFace；无可用 ONNX Runtime 时回退到 OpenCV 正面人脸检测与 HOG 特征。
+- Go 网站继续提供登录、同源保护、告警截图、多端会话和多语言页面。
 
-当前发布版本为 **1.0.0**，正式站点为 **[farmhome.yuoek.icu](https://farmhome.yuoek.icu)**。
+## 目录结构
 
-## 功能
+```text
+.
+├── cmd/farmhome/                 # Go 程序入口
+├── internal/farmhome/            # HTTP、鉴权、视频、推理转发、内嵌 Web 资源
+├── pc/
+│   ├── cpu_inference_server.py   # 实验版 CPU 推理与家人识别节点
+│   ├── start-cpu-inference.sh
+│   ├── requirements-cpu-inference.txt
+│   ├── requirements-owner.txt
+│   └── test_cpu_inference_server.py
+├── data/                         # 版本、动态与传感器示例
+├── deploy/                       # Caddy 与 Anubis 配置
+└── go.mod
+```
 
-- 🎥 **多源视频**：支持手机摄像头 JPEG 帧、IP 摄像头 MJPEG 和 PC ROS `sensor_msgs/Image`。
-- 🧠 **推理引擎解耦**：每路视频独立选择 CPU、NPU 或 GPU；切换视频源不会绑定或接管推理节点。
-- 🌐 **跨网段中转**：Go 服务统一代理不同 IPv4 网段中的视频源与推理节点，不要求所有设备处于同一广播域。
-- 🔎 **局域网发现**：自动扫描同网段 IP 摄像头、ROS 视频桥与推理服务，也支持 ROS 话题查询和切换。
-- 📈 **环境感知**：读取 CSV 指标，提供温度、湿度、气体和光照等数据的轮询历史、统计与趋势图。
-- 🚨 **告警追溯**：保留完整告警历史，并将每条事件的现场截图写入本地状态目录。
-- 🔐 **访问保护**：账号登录与会话管理之外，默认串联 Techaro Anubis Proof-of-Work，公开入口不会绕过验证。
-- 📱 **响应式控制台**：Web 页面支持中文 / English、明暗主题，并与 Android 客户端共用后端协议。
-- 📦 **易部署**：Web 静态资源通过 `embed` 打入可执行文件，状态与内容使用独立目录持久化。
+模型文件、主人特征、运行账号、告警记录和截图均被 `.gitignore` 排除。
 
-## 预览
+## 模型文件
 
-<p align="center">
-  <img src="./internal/farmhome/static/luoluo.png" width="860" alt="FarmHome 巴哥守望员主视觉">
-</p>
+仓库不提交权重。建议将模型放在：
 
-<p align="center">
-  <sub>洛洛家守望员：让复杂的连接与识别留在幕后，把画面和告警留在眼前。</sub>
-</p>
+```text
+~/.local/share/farmhome/models/
+├── yolo26Exp.pt
+├── yolo8Exp.pt
+├── yolo5Exp.pt
+└── person_yolov8n.pt
+```
+
+也可以自定义目录：
+
+```bash
+export YOLO_MODEL_DIR=/path/to/models
+export PERSON_MODEL_PATH=/path/to/person_yolov8n.pt
+```
+
+- 三份 `*Exp.pt` 是课程实验训练的动物模型，类别为 chicken、duck、pig、cow、horse。
+- `person_yolov8n.pt` 是人物检测模型，仅用于 `target=person`。
+- 默认动物模型为 YOLOv8n；可通过 `YOLO_MODEL_ID=yolo26|yolo8|yolo5` 修改。
+- 默认输入尺寸为 640，可通过 `YOLO_INPUT_SIZE` 修改。
 
 ## 快速开始
 
-### 前置要求
+### 1. 安装 CPU 推理依赖
 
-- Go **1.22+**
-- Techaro Anubis **v1.28.2**；仓库提供固定版本和 SHA-256 校验的安装脚本
-- 可选：Python 3、Flask、OpenCV 与 Ultralytics，用于运行示例 CPU YOLO 节点
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r pc/requirements-cpu-inference.txt
+```
 
-### 启动服务
+如需优先使用 InsightFace：
 
-在仓库根目录执行：
+```bash
+python3 -m pip install -r pc/requirements-owner.txt
+```
 
-```sh
-./deploy/anubis/install-native.sh
+### 2. 启动 CPU 推理节点
+
+```bash
+export YOLO_MODEL_DIR="$HOME/.local/share/farmhome/models"
+pc/start-cpu-inference.sh
+```
+
+默认监听 `127.0.0.1:8090`。启动脚本会检查三份动物权重和人物权重是否齐全；缺失时直接列出缺失路径。
+
+### 3. 启动 Go 网站
+
+另开终端：
+
+```bash
+export CPU_INFERENCE_URL=http://127.0.0.1:8090
 export CAMERA_PASSWORD='replace-with-a-strong-password'
 go run ./cmd/farmhome
 ```
 
-打开 <http://127.0.0.1:8091/>。首次请求会先进入 Anubis 验证页，验证完成后再显示 FarmHome 登录页。
-默认本地账号为 `Yuoek`；设置 `CAMERA_PASSWORD` 后使用新密码登录。
+打开 `http://127.0.0.1:8091/`。
 
-仅做离线调试时，可以临时关闭 Anubis：
+本地调试可临时关闭 Anubis：
 
-```sh
+```bash
 ANUBIS_ENABLED=false go run ./cmd/farmhome
 ```
 
-> [!WARNING]
-> `ANUBIS_ENABLED=false` 会绕过首页验证，只应在可信的本地调试环境使用。首次部署的默认密码为
-> `Yuoek123`，对外提供服务前必须通过 `CAMERA_PASSWORD` 修改。
+> 默认密码为 `Yuoek123`。对外部署前必须通过 `CAMERA_PASSWORD` 更换。
 
-### 构建与测试
+## 使用流程
 
-```sh
-go test ./...
-go build -trimpath -ldflags="-s -w" -o farmguard ./cmd/farmhome
-```
+1. 登录网站并进入“监控画面”。
+2. 在推理节点中选择 CPU。
+3. 在“检测对象”中选择全部动物、单个动物类别或人。
+4. 在“实验模型”中选择 YOLO26n、YOLOv8n 或 YOLOv5n。
+5. 如需家人识别，打开独立开关，填写主人名称并上传正面照片。
+6. 画面出现已登记主人时，系统绘制绿色“家人”框并自动问好。
 
-生成的 `farmguard` 包含 Web 控制台静态资源；运行时仍需保留 `data/`，并按需准备 `deploy/` 和
-`pc/` 中的配置或辅助脚本。
-
-## 架构
+主人特征默认保存到：
 
 ```text
-Browser / FarmHome Android
-            │
-            │ HTTPS
-            ▼
-        Caddy :443
-            │
-            ▼
-    FarmHome Go :8091
-    ├── /healthz、站点图标等按策略放行
-    └── Anubis :8923
-              │
-              ▼
-    FarmHome core :18091
-    ├── 登录、设备、告警、传感与版本接口
-    ├── IP 摄像头 / ROS 视频桥代理
-    └── CPU / NPU / GPU 推理节点代理
+~/.local/share/farmhome/owners/owners.json
 ```
 
-默认只对外暴露 Go 的 `8091` 端口，应用内核监听 `127.0.0.1:18091`。浏览器必须经过 Anubis；
-`FarmHome-Android` 请求、`/healthz` 与站点图标根据 `deploy/anubis/botPolicies.yaml` 的规则处理。
+也可通过 `OWNER_STATE_DIR` 修改。该文件只包含人脸特征或兼容模式描述子，不保存原始照片。
 
-## 视频与推理
+## CPU 节点协议
 
-| 视频来源 | 接入方式 | 说明 |
-| --- | --- | --- |
-| 手机摄像头 | Camera2 输出 JPEG 帧 | 可在 Android 端使用内置 TFLite CPU 推理 |
-| IP 摄像头 | `/info.json`、`/video/mjpeg` | 同网段可由客户端直连，跨网段由 Go 中转 |
-| PC ROS | 视频桥 `/api/ros/topics`、`/raw` | 选择单个发布者的 `sensor_msgs/Image` 话题 |
-
-推理节点只接收当前画面的 JPEG 帧，不读取、绑定或接管摄像头 URL。因此切换视频源不会影响节点配置，
-切换推理引擎也不会中断视频播放。App 与节点同网段时优先直连；跨网段或直连失败时，通过 Go 的
-`/api/inference/detect/{engine}` 转发。
-
-启动仓库自带的 CPU YOLO 节点：
-
-```sh
-YOLO_MODEL_PATH=/path/to/yolov8n.pt pc/start-cpu-inference.sh
-```
-
-节点默认监听 `127.0.0.1:8090`，由登录后的 FarmHome 服务代理，不应直接暴露到公网。
-
-## 节点协议
-
-远端推理节点至少提供以下接口：
+状态接口：
 
 ```http
 GET /api/inference
-Accept: application/json
 ```
 
-返回值应声明节点类型和可用状态：
-
-```json
-{
-  "engine": "npu",
-  "backend": "Ascend NPU",
-  "available": true
-}
-```
-
-检测请求使用 JPEG 原始请求体：
+模型选择：
 
 ```http
-POST /api/detect?confidence=0.40
+GET  /api/models
+POST /api/models/{model_id}
+```
+
+动物目标筛选：
+
+```http
+POST /api/detect?confidence=0.40&model=yolo8&target=horse
 Content-Type: image/jpeg
 ```
 
-返回值包含归一化到 `0..1` 的检测框、置信度和类别：
+人物检测：
+
+```http
+POST /api/detect?confidence=0.40&target=person
+Content-Type: image/jpeg
+```
+
+家人照片与快速识别：
+
+```http
+GET    /api/owners
+POST   /api/owners?name=主人
+DELETE /api/owners
+POST   /api/owners/match
+```
+
+`/api/owners/frame` 和 `/api/owners/match` 使用图片原始请求体；Go 网站对外统一通过登录鉴权后的 `/api/inference/owners/{engine}` 代理。
+
+检测响应中的边界框均归一化到 `0..1`。家人匹配响应包含：
 
 ```json
 {
-  "engine": "npu",
-  "inference_ms": 18.4,
-  "detections": [
-    {
-      "class_id": 0,
-      "label": "person",
-      "confidence": 0.92,
-      "left": 0.31,
-      "top": 0.18,
-      "right": 0.67,
-      "bottom": 0.89
-    }
-  ]
+  "matched": true,
+  "name": "主人",
+  "similarity": 0.78,
+  "threshold": 0.62,
+  "backend": "opencv_face",
+  "box": [0.12, 0.18, 0.48, 0.72],
+  "message": "主人，您好，欢迎回来！"
 }
 ```
 
-`pc/rosYolo_0_5.py` 和 `pc/cpu_inference_server.py` 都实现了这套协议。也可以直接通过环境变量预置节点：
-
-```sh
-CPU_INFERENCE_URL=http://cpu-worker:8090
-NPU_INFERENCE_URL=http://192.168.0.2:8090
-GPU_INFERENCE_URL=http://gpu-host:8090
-go run ./cmd/farmhome
-```
-
-登录后还可通过 `PUT /api/inference/nodes/cpu`、`PUT /api/inference/nodes/npu`、
-`PUT /api/inference/nodes/gpu` 更新节点配置。
-
-## 配置
-
-常用环境变量：
-
-| 变量 | 默认值 | 用途 |
-| --- | --- | --- |
-| `CAMERA_LISTEN_ADDR` | `0.0.0.0:8091` | FarmHome 对外监听地址 |
-| `CAMERA_BACKEND_URL` | `http://localhost:8090` | 视频 / 检测代理的默认后端地址 |
-| `CAMERA_USERNAME` | `Yuoek` | 默认管理员用户名 |
-| `CAMERA_PASSWORD` | 首次运行密码 `Yuoek123` | 默认管理员密码；生产环境必须覆盖 |
-| `FARMHOME_STATE_DIR` | `var` | 摄像头、用户、告警和运行状态目录 |
-| `FARMHOME_SENSOR_FILE` | `data/sensor_result.csv` | 环境传感 CSV |
-| `FARMHOME_SENSOR_SIMULATED` | `true` | 是否生成滚动模拟读数 |
-| `FARMHOME_HUGO_API_BASE_URL` | `https://yuoek.icu` | 版本与农棚动态 API 基础地址 |
-| `FARMHOME_VERSION_FILE` | `data/version.md` | API 不可用时的版本回退文件 |
-| `FARMHOME_NEWS_FILE` | `data/news.md` | API 不可用时的动态回退文件 |
-| `FARMHOME_RUNTIME_FILE` | `var/site_runtime.json` | 网站累计运行起点 |
-| `ANUBIS_ENABLED` | `true` | 是否启用浏览器入口验证 |
-| `ANUBIS_BIN` | 自动查找 | 指定 Anubis 可执行文件 |
-| `ANUBIS_URL` | 自动启动本地实例 | 使用外部 Anubis 实例 |
-| `ANUBIS_COOKIE_SECURE` | 本地为 `false` | HTTPS 部署时应设为 `true` |
-| `ANUBIS_TRUST_PROXY_HEADERS` | `false` | 可信反向代理后读取真实客户端 IP |
-
-摄像头、推理节点、用户、告警和运行计时默认写入 `var/`：
-
-```text
-var/
-├── camera_devices.json
-├── inference_nodes.json
-├── users.json
-├── site_runtime.json
-├── browser_alerts.json
-└── browser_alert_snaps/
-```
-
-可以通过 `CAMERA_DEVICES_FILE`、`INFERENCE_NODES_FILE`、`CAMERA_USERS_FILE` 和
-`FARMHOME_RUNTIME_FILE` 单独覆盖路径。`var/` 已加入 `.gitignore`，其中可能包含设备凭据、
-用户信息和现场截图，部署后应限制目录权限并做好备份。
-
-## 数据与内容
-
-环境接口 `GET /api/sensors` 需要登录。服务读取 CSV 的指标列与单位，并保留最近一段时间的滚动历史；
-接真实传感器时可关闭模拟数据：
-
-```sh
-FARMHOME_SENSOR_FILE=/path/to/sensor_result.csv \
-FARMHOME_SENSOR_SIMULATED=false \
-go run ./cmd/farmhome
-```
-
-版本与农棚动态优先读取 Hugo API，失败时回退到本地 Markdown：
-
-```md
-{{< version code="1" name="1.0.0" >}}
-本次更新内容
-{{< /version >}}
-```
-
-```md
-{{< news title="实时预览标题" subtitle="监控画面标题" subnews="监控画面消息" >}}
-农棚动态内容
-{{< /news >}}
-```
-
-浏览器优先访问 `https://yuoek.icu/api/farmhome/version/` 和
-`https://yuoek.icu/api/farmhome/news/`；直连失败时，再使用 FarmHome 的 `/api/version`、
-`/api/news` 及本地回退文件。
-
-## 部署
-
-生产环境推荐使用 Caddy 终止 TLS，再转发到 FarmHome：
-
-```text
-Internet -> Caddy :443 -> FarmHome Go :8091 -> Anubis -> FarmHome core :18091
-```
-
-仓库中的 [deploy/Caddyfile](./deploy/Caddyfile) 可直接作为 `https://farmhome.yuoek.icu` 的入口配置。
-生产环境至少设置：
-
-```dotenv
-CAMERA_PASSWORD=<strong-password>
-ANUBIS_COOKIE_SECURE=true
-ANUBIS_TRUST_PROXY_HEADERS=true
-ANUBIS_REDIRECT_DOMAINS=https://farmhome.yuoek.icu
-ED25519_PRIVATE_KEY_HEX=<openssl rand -hex 32>
-```
-
-多实例部署必须共享同一 Anubis 签名密钥和持久化验证存储。完整的 Anubis 安装、外部实例模式、
-Caddy 配置与机器人策略见 [deploy/anubis/README.md](./deploy/anubis/README.md)。
-
-健康检查无需登录：
-
-```sh
-curl -fsS http://127.0.0.1:8091/healthz
-```
-
-## 主要接口
+## Go 服务接口
 
 | 方法 | 路径 | 鉴权 | 说明 |
-| --- | --- | --- | --- |
+|---|---|---:|---|
 | `GET` | `/healthz` | 否 | 服务健康检查 |
 | `GET` | `/api/version` | 否 | 当前版本和更新内容 |
 | `GET` | `/api/news` | 否 | 农棚动态 |
@@ -314,42 +192,51 @@ curl -fsS http://127.0.0.1:8091/healthz
 | `POST` | `/api/cameras/discover` | 是 | 扫描局域网视频源 |
 | `GET/PUT` | `/api/inference/nodes/{engine}` | 是 | 查询或配置推理节点 |
 | `POST` | `/api/inference/detect/{engine}` | 是 | 转发 JPEG 并返回检测结果 |
+| `GET/POST/DELETE` | `/api/inference/owners/{engine}` | 是 | 查询、上传或清空主人特征 |
+| `POST` | `/api/inference/owners/{engine}/match` | 是 | 独立快速家人识别 |
 
-页面入口为 `/login`、`/`、`/monitor` 和 `/devices`。Android 客户端与 Web 控制台共用视频、
-推理和用户接口，但 Go 服务与 Android 工程可以独立构建、部署和升级。
+## 常用环境变量
 
-## 开发
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `CAMERA_LISTEN_ADDR` | `0.0.0.0:8091` | Go 网站监听地址 |
+| `CAMERA_BACKEND_URL` | `http://localhost:8090` | 默认代理后端 |
+| `CAMERA_USERNAME` | `Yuoek` | 默认管理员账号 |
+| `CAMERA_PASSWORD` | `Yuoek123` | 默认密码，生产必须覆盖 |
+| `CPU_INFERENCE_URL` | 空 | CPU 推理节点 URL |
+| `NPU_INFERENCE_URL` | 空 | NPU 推理节点 URL |
+| `GPU_INFERENCE_URL` | 空 | GPU 推理节点 URL |
+| `YOLO_MODEL_DIR` | `~/.local/share/farmhome/models` | 实验模型目录 |
+| `YOLO_MODEL_ID` | `yolo8` | 默认动物模型 |
+| `YOLO_INPUT_SIZE` | `640` | 模型输入尺寸 |
+| `PERSON_MODEL_PATH` | 模型目录下的人物权重 | 人物检测模型 |
+| `OWNER_STATE_DIR` | `~/.local/share/farmhome/owners` | 主人特征目录 |
+| `OWNER_BACKEND` | `auto` | `auto`、`insightface`、`opencv_face` 或 `orb` |
+| `OWNER_MATCH_THRESHOLD` | 按后端自动 | 家人匹配阈值 |
+| `FARMHOME_STATE_DIR` | `var` | Go 运行状态目录 |
+| `ANUBIS_ENABLED` | `true` | 是否启用 Anubis 浏览器验证 |
 
-```sh
-# 运行全部单元测试
+## 测试
+
+```bash
 go test ./...
-
-# 静态检查
 go vet ./...
-
-# 在具备真实局域网的机器上启用摄像头扫描测试
-FARMHOME_LIVE_DISCOVERY=1 \
-go test ./internal/farmhome -run TestLiveCameraDiscovery -v
+python3 -m unittest discover -s pc -p 'test_*.py' -v
 ```
 
-项目结构：
-
-```text
-.
-├── cmd/farmhome/       # Go 可执行程序入口
-├── internal/farmhome/  # HTTP、认证、视频、推理、传感与内嵌 Web 资源
-├── data/               # 版本、农棚动态和传感示例数据
-├── deploy/             # Caddy 与 Anubis 部署配置
-├── pc/                 # ROS、CPU 推理与 Ascend 辅助脚本
-└── var/                # 首次运行后生成的状态目录，不提交 Git
-```
+测试只验证代码和交互协议，不包含训练报告、模型权重、数据集、截图或复验结果。
 
 ## 安全建议
 
-1. 首次部署后立即修改默认密码，或注册独立管理员账号。
-2. 对外站点始终启用 HTTPS、Anubis 和可信代理头配置。
-3. 限制 `var/` 的读取权限；其中的设备凭据、用户会话与告警截图不应上传到公开仓库。
-4. 推理节点和视频桥优先绑定回环地址或可信内网地址，由 FarmHome 统一代理。
-5. 定期备份 `var/`，升级前先在副本环境验证数据文件兼容性。
+1. 不要将 `pc/models/`、`OWNER_STATE_DIR`、`var/` 或 `.env` 提交到 Git。
+2. 推理节点默认只绑定回环地址，由 Go 服务统一代理。
+3. 对外站点必须启用 HTTPS、Anubis 和强密码。
+4. 主人照片只在本机提取特征；如使用 InsightFace，请确认依赖来源和模型许可。
+5. 定期备份 `var/`，但不要将备份上传到公开仓库。
 
----
+## 已知边界
+
+- 实验分支不包含训练和评测材料；仓库只保存可运行代码。
+- 环境数据为演示数据，SQLite 写入闭环仍可继续完善。
+- 真实 RTSP 断网恢复、长时间运行和功耗需要在目标现场验证。
+- 当前无 InsightFace 的环境会使用 OpenCV 正面人脸回退；生产使用前应使用多组真实照片评估误识率和拒识率。

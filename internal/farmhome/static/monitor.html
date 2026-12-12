@@ -7,18 +7,18 @@
   <meta name="theme-color" content="#1b221d">
   <meta name="description" content="洛洛家实时画面：画面缩放、平移、旋转、镜像与检测参数设置">
   <title data-i18n="monitor.pageTitle">监控画面 · 洛洛家</title>
-  <link rel="icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-142">
-  <script src="/assets/boot.js?v=1.19.0-ui-142"></script>
-  <link rel="stylesheet" href="/assets/app.css?v=1.19.0-ui-142">
-  <link rel="stylesheet" href="/assets/camera.css?v=1.19.0-ui-142">
+  <link rel="icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-148" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/farm-guardian-mark.png?v=1.19.0-ui-148">
+  <script src="/assets/boot.js?v=1.19.0-ui-148"></script>
+  <link rel="stylesheet" href="/assets/app.css?v=1.19.0-ui-148">
+  <link rel="stylesheet" href="/assets/camera.css?v=1.19.0-ui-148">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" aria-label="洛洛家首页" data-i18n-aria="nav.home">
         <span class="brand-mark" aria-hidden="true">
-          <img src="/assets/farm-guardian-mark.png?v=1.19.0-ui-142" alt="">
+          <img src="/assets/farm-guardian-mark.png?v=1.19.0-ui-148" alt="">
         </span>
         <span class="brand-text">
           <strong data-i18n="brand.name">洛洛家</strong>
@@ -208,8 +208,10 @@
             </div>
           </div>
           <div class="status-list">
-            <div><span data-i18n="monitor.persons">当前人数</span><strong id="statusPersons">0 人</strong></div>
-            <div><span data-i18n="monitor.alertState">告警状态</span><strong id="statusAlert" data-i18n="monitor.allClear">巡检正常</strong></div>
+            <div><span data-i18n="monitor.persons">目标数量</span><strong id="statusPersons">0</strong></div>
+            <div><span data-i18n="monitor.target">检测对象</span><strong id="statusTarget">全部动物</strong></div>
+            <div><span data-i18n="monitor.owner">主人身份</span><strong id="statusOwner">--</strong></div>
+            <div><span data-i18n="monitor.alertState">检测状态</span><strong id="statusAlert" data-i18n="monitor.allClear">未检测到目标</strong></div>
             <div><span data-i18n="monitor.consecutive">连续检出</span><strong id="statusDebounce">0 / 3 帧</strong></div>
             <div><span data-i18n="monitor.lastCheck">最近检测</span><strong id="statusTime">--</strong></div>
             <div><span data-i18n="monitor.fps">分析帧率</span><strong id="statusFps">0.0 FPS</strong></div>
@@ -240,9 +242,55 @@
             <button type="button" class="inference-choice" data-engine="gpu" role="radio" aria-checked="false">GPU</button>
           </div>
           <p class="inference-selection-state" id="inferenceSelectionState" aria-live="polite" data-i18n="inference.selectionNone">当前不启用推理</p>
+          <label class="inference-model-field" id="detectionTargetField">
+            <span data-i18n="inference.targetLabel">检测对象</span>
+            <select id="detectionTarget" data-i18n-aria="inference.targetLabel">
+              <option value="all" data-i18n="target.all">全部动物</option>
+              <option value="chicken" data-i18n="target.chicken">鸡</option>
+              <option value="duck" data-i18n="target.duck">鸭</option>
+              <option value="pig" data-i18n="target.pig">猪</option>
+              <option value="cow" data-i18n="target.cow">牛</option>
+              <option value="horse" data-i18n="target.horse">马</option>
+              <option value="person" data-i18n="target.person">人</option>
+            </select>
+            <small data-i18n="inference.targetHint">只显示所选对象；选择“人”时使用人物检测模型。</small>
+          </label>
+          <label class="inference-model-field" id="inferenceModelField" hidden>
+            <span data-i18n="inference.modelLabel">实验模型</span>
+            <select id="inferenceModel" data-i18n-aria="inference.modelLabel"></select>
+            <small data-i18n="inference.modelHint">切换模型后，后续画面帧使用新权重推理。</small>
+          </label>
           <div class="node-list" id="inferenceNodeList" aria-live="polite">
             <div class="node-empty" data-i18n="inference.loading">正在读取推理节点...</div>
           </div>
+        </section>
+
+        <section class="card card-pad owner-card" aria-labelledby="ownerTitle">
+          <div class="card-head" style="padding:0 0 6px; min-height:0; border:0;">
+            <div>
+              <h2 id="ownerTitle" data-i18n="owner.title">主人识别</h2>
+              <small data-i18n="owner.subtitle">上传主人照片，检测到主人后自动问好</small>
+            </div>
+          </div>
+          <label class="owner-recognition-switch">
+            <span><strong data-i18n="owner.enable">开启主人识别</strong><small data-i18n="owner.enableHelp">开启后会持续检测画面中的人物，不受动物筛选影响</small></span>
+            <span class="switch">
+              <input id="ownerRecognitionEnabled" type="checkbox" checked aria-label="开启主人识别" data-i18n-aria="owner.enable">
+              <span></span>
+            </span>
+          </label>
+          <div class="form-field">
+            <label for="ownerName"><span data-i18n="owner.name">主人名称</span><span data-i18n="owner.nameHelp">用于自动问好</span></label>
+            <input id="ownerName" maxlength="60" value="主人" autocomplete="name">
+          </div>
+          <input id="ownerPhotoInput" class="sr-only" type="file" accept="image/*">
+          <div class="owner-actions">
+            <label class="button owner-file-button" for="ownerPhotoInput" data-i18n="owner.upload">选择并上传主人照片</label>
+            <button class="button secondary" id="clearOwnerPhotos" type="button" data-i18n="owner.clear">清空主人特征</button>
+          </div>
+          <p class="owner-photo-help" data-i18n="owner.photoHelp">支持手机相册图片，上传前自动转为 JPEG。</p>
+          <p class="owner-status" id="ownerRecognitionStatus" aria-live="polite" data-i18n="owner.loading">正在读取主人识别状态...</p>
+          <p class="owner-privacy" data-i18n="owner.privacy">照片仅在本机提取特征，不保存原图、不上传第三方。</p>
         </section>
 
         <section class="card card-pad" id="settingsCard" aria-labelledby="settingsTitle">
@@ -491,11 +539,11 @@
     </form>
   </dialog>
 
-  <script src="/assets/i18n.js?v=1.19.0-ui-142"></script>
-  <script src="/assets/app.js?v=1.19.0-ui-142"></script>
-  <script src="/assets/sensors.js?v=1.19.0-ui-142"></script>
-  <script src="/assets/monitor.js?v=1.19.0-ui-142"></script>
-  <script src="/assets/source-settings.js?v=1.19.0-ui-142"></script>
-  <script src="/assets/inference.js?v=1.19.0-ui-142"></script>
+  <script src="/assets/i18n.js?v=1.19.0-ui-148"></script>
+  <script src="/assets/app.js?v=1.19.0-ui-148"></script>
+  <script src="/assets/sensors.js?v=1.19.0-ui-148"></script>
+  <script src="/assets/monitor.js?v=1.19.0-ui-148"></script>
+  <script src="/assets/source-settings.js?v=1.19.0-ui-148"></script>
+  <script src="/assets/inference.js?v=1.19.0-ui-148"></script>
 </body>
 </html>

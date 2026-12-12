@@ -41,13 +41,23 @@ type inferenceNodeFile struct {
 }
 
 type inferenceNodeView struct {
-	Engine         string `json:"engine"`
-	Name           string `json:"name"`
-	URL            string `json:"url,omitempty"`
-	Builtin        bool   `json:"builtin"`
-	Available      bool   `json:"available"`
-	Detail         string `json:"detail"`
-	HasCredentials bool   `json:"has_credentials"`
+	Engine         string               `json:"engine"`
+	Name           string               `json:"name"`
+	URL            string               `json:"url,omitempty"`
+	Builtin        bool                 `json:"builtin"`
+	Available      bool                 `json:"available"`
+	Detail         string               `json:"detail"`
+	HasCredentials bool                 `json:"has_credentials"`
+	Models         []inferenceModelView `json:"models,omitempty"`
+	SelectedModel  string               `json:"selected_model,omitempty"`
+}
+
+type inferenceModelView struct {
+	ID          string   `json:"id"`
+	Name        string   `json:"name"`
+	File        string   `json:"file,omitempty"`
+	Recommended bool     `json:"recommended,omitempty"`
+	Classes     []string `json:"classes,omitempty"`
 }
 
 type inferenceNodeInput struct {
@@ -59,9 +69,11 @@ type inferenceNodeInput struct {
 }
 
 type inferenceProbe struct {
-	CheckedAt time.Time
-	Available bool
-	Detail    string
+	CheckedAt     time.Time
+	Available     bool
+	Detail        string
+	Models        []inferenceModelView
+	SelectedModel string
 }
 
 type inferenceNodeStore struct {
@@ -329,6 +341,8 @@ func (s *inferenceNodeStore) views() []inferenceNodeView {
 			Available:      result.probe.Available,
 			Detail:         result.probe.Detail,
 			HasCredentials: node.Username != "" || node.Password != "",
+			Models:         result.probe.Models,
+			SelectedModel:  result.probe.SelectedModel,
 		})
 	}
 	sort.Slice(views, func(i, j int) bool {
@@ -417,10 +431,13 @@ func (s *inferenceNodeStore) requestProbe(node inferenceNodeConfig, target *url.
 	if label == "" {
 		label = response.Status
 	}
+	models, selectedModel := inferenceModelsFromProbe(payload)
 	return inferenceProbe{
-		CheckedAt: time.Now().UTC(),
-		Available: true,
-		Detail:    "节点在线 · " + label,
+		CheckedAt:     time.Now().UTC(),
+		Available:     true,
+		Detail:        "节点在线 · " + label,
+		Models:        models,
+		SelectedModel: selectedModel,
 	}
 }
 
@@ -440,9 +457,13 @@ func (s *inferenceNodeStore) proxyDetection(
 		writeJSONError(w, http.StatusInternalServerError, "推理节点地址无效")
 		return
 	}
-	if confidence := r.URL.Query().Get("confidence"); confidence != "" {
+	for _, key := range []string{"confidence", "model", "target", "owner"} {
+		value := strings.TrimSpace(r.URL.Query().Get(key))
+		if value == "" {
+			continue
+		}
 		query := target.Query()
-		query.Set("confidence", confidence)
+		query.Set(key, value)
 		target.RawQuery = query.Encode()
 	}
 
@@ -451,7 +472,7 @@ func (s *inferenceNodeStore) proxyDetection(
 		writeJSONError(w, http.StatusBadRequest, "推理帧为空或过大")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
 	defer cancel()
 	request, err := http.NewRequestWithContext(
 		ctx,
@@ -483,6 +504,100 @@ func (s *inferenceNodeStore) proxyDetection(
 	}
 	if len(data) > maxInferenceResponseSize {
 		writeJSONError(w, http.StatusBadGateway, "推理节点响应过大")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(response.StatusCode)
+	_, _ = w.Write(data)
+}
+
+func (s *inferenceNodeStore) handleOwner(w http.ResponseWriter, r *http.Request) {
+	suffix := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/inference/owners/"), "/")
+	matchOnly := strings.HasSuffix(suffix, "/match")
+	if matchOnly {
+		suffix = strings.TrimSuffix(suffix, "/match")
+	}
+	engine := normalizeInferenceEngine(suffix)
+	if engine == "" {
+		writeJSONError(w, http.StatusNotFound, "推理节点不存在")
+		return
+	}
+	node, configured := s.get(engine)
+	if !configured {
+		writeJSONError(w, http.StatusNotFound, "推理节点尚未配置")
+		return
+	}
+
+	ownerRoute := "/api/owners"
+	if matchOnly {
+		ownerRoute = "/api/owners/match"
+	}
+	target, err := inferenceNodeRoute(node.URL, ownerRoute)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "推理节点地址无效")
+		return
+	}
+	var body io.Reader
+	if matchOnly && r.Method != http.MethodPost {
+		methodNotAllowed(w, http.MethodPost)
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+	case http.MethodDelete:
+	case http.MethodPost:
+		name := truncate(strings.TrimSpace(r.URL.Query().Get("name")), 60)
+		if name != "" {
+			query := target.Query()
+			query.Set("name", name)
+			target.RawQuery = query.Encode()
+		}
+		data, readErr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxInferenceFrameSize))
+		if readErr != nil || len(data) == 0 {
+			writeJSONError(w, http.StatusBadRequest, "主人照片为空或过大")
+			return
+		}
+		body = bytes.NewReader(data)
+	default:
+		methodNotAllowed(w, http.MethodGet+", "+http.MethodPost+", "+http.MethodDelete)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, r.Method, target.String(), body)
+	if err != nil {
+		writeJSONError(w, http.StatusBadGateway, "无法创建主人照片请求")
+		return
+	}
+	request.Header.Set("Accept", "application/json")
+	request.Header.Set("Cache-Control", "no-store")
+	if r.Method == http.MethodPost {
+		contentType := strings.TrimSpace(r.Header.Get("Content-Type"))
+		if contentType == "" {
+			contentType = "image/jpeg"
+		}
+		request.Header.Set("Content-Type", contentType)
+	}
+	if node.Username != "" || node.Password != "" {
+		request.SetBasicAuth(node.Username, node.Password)
+	}
+	client := newCameraHTTPClient(inferenceNodeCamera(node))
+	defer client.CloseIdleConnections()
+	response, err := client.Do(request)
+	if err != nil {
+		writeJSONError(w, http.StatusBadGateway, "主人识别节点不可达: "+err.Error())
+		return
+	}
+	defer response.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(response.Body, maxInferenceResponseSize+1))
+	if err != nil {
+		writeJSONError(w, http.StatusBadGateway, "读取主人识别结果失败")
+		return
+	}
+	if len(data) > maxInferenceResponseSize {
+		writeJSONError(w, http.StatusBadGateway, "主人识别节点响应过大")
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -637,6 +752,67 @@ func firstString(values map[string]any, keys ...string) string {
 		}
 	}
 	return ""
+}
+
+func inferenceModelsFromProbe(payload map[string]any) ([]inferenceModelView, string) {
+	selected := firstString(payload, "selected_model", "current_model", "model")
+	rawModels, ok := payload["models"]
+	if !ok {
+		return nil, selected
+	}
+	items, ok := rawModels.([]any)
+	if !ok {
+		return nil, selected
+	}
+	models := make([]inferenceModelView, 0, len(items))
+	seen := make(map[string]bool)
+	for _, item := range items {
+		model := inferenceModelView{}
+		switch value := item.(type) {
+		case string:
+			model.ID = strings.TrimSpace(value)
+		case map[string]any:
+			model.ID = firstString(value, "id", "model", "name")
+			model.Name = firstString(value, "name", "title")
+			model.File = firstString(value, "file", "filename")
+			model.Recommended, _ = value["recommended"].(bool)
+			model.Classes = stringSlice(value["classes"])
+		}
+		model.ID = truncate(strings.TrimSpace(model.ID), 80)
+		if model.ID == "" || seen[model.ID] {
+			continue
+		}
+		seen[model.ID] = true
+		model.Name = truncate(strings.TrimSpace(model.Name), 120)
+		if model.Name == "" {
+			model.Name = model.ID
+		}
+		model.File = truncate(strings.TrimSpace(model.File), 160)
+		models = append(models, model)
+	}
+	if selected == "" {
+		for _, model := range models {
+			if model.Recommended {
+				selected = model.ID
+				break
+			}
+		}
+	}
+	return models, selected
+}
+
+func stringSlice(value any) []string {
+	items, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	result := make([]string, 0, len(items))
+	for _, item := range items {
+		if text, ok := item.(string); ok && strings.TrimSpace(text) != "" {
+			result = append(result, truncate(strings.TrimSpace(text), 80))
+		}
+	}
+	return result
 }
 
 func inferenceNodeRoute(baseURL, route string) (*url.URL, error) {

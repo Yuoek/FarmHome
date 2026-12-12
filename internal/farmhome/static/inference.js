@@ -11,6 +11,8 @@
   const scanState = document.getElementById("inferenceScanState");
   const selector = document.getElementById("inferenceSelector");
   const selectionState = document.getElementById("inferenceSelectionState");
+  const modelField = document.getElementById("inferenceModelField");
+  const modelSelect = document.getElementById("inferenceModel");
   const engines = ["cpu", "npu", "gpu"];
   const fieldIds = {
     cpu: "cpuNodeUrl",
@@ -37,6 +39,45 @@
     return `farm.inference_engine.${cameraID}`;
   }
 
+  function modelStorageKey(engine) {
+    return `farm.inference_model.${engine}`;
+  }
+
+  function modelsForEngine(engine) {
+    const node = nodeByEngine(engine);
+    return Array.isArray(node?.models) ? node.models : [];
+  }
+
+  function selectedModelForEngine(engine) {
+    const models = modelsForEngine(engine);
+    if (!models.length) return "";
+    const node = nodeByEngine(engine);
+    const stored = localStorage.getItem(modelStorageKey(engine));
+    if (stored && models.some((model) => model.id === stored)) return stored;
+    if (node?.selected_model && models.some((model) => model.id === node.selected_model)) {
+      return node.selected_model;
+    }
+    return (models.find((model) => model.recommended) || models[0]).id;
+  }
+
+  function renderModelSelection() {
+    if (!modelField || !modelSelect) return;
+    const models = selectedEngine === "none" ? [] : modelsForEngine(selectedEngine);
+    modelField.hidden = models.length === 0;
+    modelSelect.replaceChildren();
+    if (!models.length) return;
+    const selected = selectedModelForEngine(selectedEngine);
+    models.forEach((model) => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = model.name || model.id;
+      option.selected = model.id === selected;
+      if (model.file) option.title = model.file;
+      modelSelect.appendChild(option);
+    });
+    localStorage.setItem(modelStorageKey(selectedEngine), selected);
+  }
+
   function syncSelectionForCamera() {
     const stored = localStorage.getItem(selectionStorageKey()) || "none";
     selectedEngine = ["none", "cpu", "npu", "gpu"].includes(stored) ? stored : "none";
@@ -51,6 +92,7 @@
         (!node || !node.available || (engine === "cpu" && node.builtin))) return;
     selectedEngine = engine;
     localStorage.setItem(selectionStorageKey(), engine);
+    renderModelSelection();
     renderSelection();
     renderNodes();
     window.dispatchEvent(new CustomEvent("farm:inferenceenginechange", {
@@ -59,6 +101,7 @@
   }
 
   function renderSelection() {
+    renderModelSelection();
     if (!selector) return;
     selector.querySelectorAll("[data-engine]").forEach((button) => {
       const engine = button.dataset.engine;
@@ -363,6 +406,20 @@
   selector?.querySelectorAll("[data-engine]").forEach((button) => {
     button.addEventListener("click", () => selectEngine(button.dataset.engine));
   });
+  modelSelect?.addEventListener("change", () => {
+    if (selectedEngine === "none" || !modelsForEngine(selectedEngine).length) return;
+    const previous = selectedModelForEngine(selectedEngine);
+    localStorage.setItem(modelStorageKey(selectedEngine), modelSelect.value);
+    renderModelSelection();
+    window.dispatchEvent(new CustomEvent("farm:inferencemodelchange", {
+      detail: {
+        cameraId: getSelectedCameraID(),
+        engine: selectedEngine,
+        model: modelSelect.value,
+        previousModel: previous,
+      },
+    }));
+  });
   window.addEventListener("farm:monitorcamerachanged", syncSelectionForCamera);
   document.getElementById("configureInference").addEventListener("click", openDialog);
   document.getElementById("closeInference").addEventListener("click", closeDialog);
@@ -372,6 +429,7 @@
   });
   window.addEventListener("farm:languagechange", () => {
     renderSelection();
+    renderModelSelection();
     renderNodes();
     if (dialog.open) {
       engines.forEach((engine) => {

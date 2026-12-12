@@ -55,6 +55,7 @@ func TestMonitorOwnsSourceAndInferenceSettingsWithoutAlertHistory(t *testing.T) 
 		`id="addCameraDialog"`,
 		`id="inferenceNodeList"`,
 		`id="inferenceSelector"`,
+		`id="inferenceModel"`,
 		`data-engine="cpu"`,
 		`data-engine="npu"`,
 		`data-engine="gpu"`,
@@ -349,5 +350,54 @@ func TestOnlyCurrentNavigationKeepsGreenUnderline(t *testing.T) {
 	}
 	if strings.Contains(style, `.is-clicked-action::after`) {
 		t.Error("clicked actions still define a green underline")
+	}
+}
+
+func TestMonitorSelectsExperimentModelAndCountsGenericTargets(t *testing.T) {
+	page := readWebPage(t, "monitor.html")
+	for _, expected := range []string{
+		`id="inferenceModelField"`,
+		`id="inferenceModel"`,
+		`data-i18n="inference.modelLabel"`,
+		`data-i18n="monitor.persons">目标数量`,
+		`id="detectionTarget"`,
+		`data-i18n="target.horse">马`,
+		`data-i18n="target.person">人`,
+		`id="ownerPhotoInput"`,
+		`id="ownerRecognitionEnabled"`,
+		`class="button owner-file-button"`,
+		`id="statusOwner"`,
+	} {
+		if !strings.Contains(page, expected) {
+			t.Errorf("experiment model UI is missing %s", expected)
+		}
+	}
+	inference := readWebPage(t, "inference.js")
+	for _, expected := range []string{
+		`farm.inference_model.${engine}`,
+		`modelsForEngine(selectedEngine)`,
+		`farm:inferencemodelchange`,
+	} {
+		if !strings.Contains(inference, expected) {
+			t.Errorf("model selection behavior is missing %s", expected)
+		}
+	}
+	monitor := readWebPage(t, "monitor.js")
+	for _, expected := range []string{
+		`const persons = detections.length;`,
+		`&model=${encodeURIComponent(selectedInferenceModel)}`,
+		`&target=${encodeURIComponent(selectedDetectionTarget)}`,
+		`/api/inference/owners/${encodeURIComponent(selectedInferenceEngine)}/match`,
+		`recognizeOwnerFrame(blob, generation)`,
+		`uploadOwnerPhotoFile(file)`,
+		`pauseInferenceForOwnerUpload()`,
+		`lastOwnerBoxUntil = Date.now() + 1500`,
+		`t("owner.family")`,
+		`speechSynthesis.speak(utterance)`,
+		`farm:inferencemodelchange`,
+	} {
+		if !strings.Contains(monitor, expected) {
+			t.Errorf("model-aware target inference is missing %s", expected)
+		}
 	}
 }

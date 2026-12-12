@@ -146,6 +146,10 @@ func Main() {
 		auth.requireAPI(http.HandlerFunc(inferenceNodes.handleDetect)),
 	)
 	mux.Handle(
+		"/api/inference/owners/",
+		auth.requireAPI(http.HandlerFunc(inferenceNodes.handleOwner)),
+	)
+	mux.Handle(
 		"/api/inference/discover",
 		auth.requireAPI(http.HandlerFunc(inferenceNodes.handleDiscovery)),
 	)

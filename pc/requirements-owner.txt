@@ -1,0 +1,4 @@
+# Optional face-recognition backend. When unavailable, the experiment node
+# falls back to OpenCV's frontal-face detector and HOG descriptor.
+insightface>=0.7.3
+onnxruntime>=1.18

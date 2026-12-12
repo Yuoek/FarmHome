@@ -43,6 +43,13 @@
   const rosTopicStatus = document.getElementById("rosTopicStatus");
   const applyROSTopicButton = document.getElementById("applyROSTopic");
   const refreshROSTopicsButton = document.getElementById("refreshROSTopics");
+  const detectionTarget = document.getElementById("detectionTarget");
+  const ownerName = document.getElementById("ownerName");
+  const ownerPhotoInput = document.getElementById("ownerPhotoInput");
+  const uploadOwnerPhoto = document.querySelector(".owner-file-button");
+  const clearOwnerPhotos = document.getElementById("clearOwnerPhotos");
+  const ownerRecognitionStatus = document.getElementById("ownerRecognitionStatus");
+  const ownerRecognitionEnabledInput = document.getElementById("ownerRecognitionEnabled");
 
   const view = {
     scale: 1,
@@ -59,6 +66,20 @@
   let lastStatus = null;
   let lastSaveState = { key: "monitor.notEdited", className: "save-state" };
   let selectedInferenceEngine = "none";
+  let selectedInferenceModel = "";
+  let selectedDetectionTarget = "all";
+  let lastOwnerStatus = null;
+  let lastOwnerGreetingAt = 0;
+  let lastGreetedOwner = "";
+  let lastOwnerMatch = null;
+  let lastOwnerBox = null;
+  let lastOwnerBoxUntil = 0;
+  let ownerBoxTimer = null;
+  let ownerRecognitionBusy = false;
+  let ownerRecognitionAbort = null;
+  let ownerRecognitionEnabled = localStorage.getItem("farm.owner_recognition_enabled") !== "false";
+  let ownerUploadInProgress = false;
+  let ownerUploadGeneration = 0;
   let inferenceGeneration = 0;
   let inferenceTimer = null;
   let inferenceBusy = false;
@@ -101,9 +122,265 @@
     return `farm.inference_engine.${cameraState.activeId || "default"}`;
   }
 
+  function inferenceModelStorageKey(engine) {
+    return `farm.inference_model.${engine}`;
+  }
+
+  function detectionTargetStorageKey() {
+    return `farm.detection_target.${cameraState.activeId || "default"}`;
+  }
+
+  function targetLabel(target) {
+    return t(`target.${target}`);
+  }
+
+  function ownerBackendLabel(status) {
+    if (status?.backend === "insightface") return t("owner.insightface");
+    if (status?.backend === "opencv_face") return t("owner.opencvFace");
+    return t("owner.orb");
+  }
+
+  function renderOwnerStatus(status) {
+    lastOwnerStatus = status;
+    if (!ownerRecognitionStatus) return;
+    ownerRecognitionStatus.classList.remove("is-error");
+    if (!status) {
+      ownerRecognitionStatus.textContent = t("owner.noCPU");
+      return;
+    }
+    if (!Number(status.samples)) {
+      ownerRecognitionStatus.textContent = Number(status.incompatible_samples)
+        ? `${t("owner.reupload")} · ${ownerBackendLabel(status)}`
+        : `${t("owner.none")} · ${ownerBackendLabel(status)}`;
+    } else {
+      ownerRecognitionStatus.textContent = t("owner.registered", {
+        n: Number(status.samples) || 0,
+        backend: ownerBackendLabel(status),
+      });
+    }
+    if (clearOwnerPhotos) clearOwnerPhotos.disabled = !Number(status.samples);
+    if (selectedInferenceEngine === "cpu") setOwnerUploadEnabled(true);
+  }
+
+  function setOwnerUploadEnabled(enabled) {
+    if (uploadOwnerPhoto) {
+      uploadOwnerPhoto.classList.toggle("is-disabled", !enabled);
+      uploadOwnerPhoto.setAttribute("aria-disabled", String(!enabled));
+    }
+    if (ownerPhotoInput) ownerPhotoInput.disabled = !enabled;
+  }
+
+  function updateOwnerControls() {
+    const cpuSelected = selectedInferenceEngine === "cpu";
+    setOwnerUploadEnabled(cpuSelected);
+    if (clearOwnerPhotos) clearOwnerPhotos.disabled = !cpuSelected || !Number(lastOwnerStatus?.samples);
+    if (!lastOwnerStatus) {
+      renderOwnerStatus(null);
+    }
+  }
+
+  async function loadOwnerStatus(showErrors = false) {
+    if (selectedInferenceEngine !== "cpu") {
+      renderOwnerStatus(null);
+      updateOwnerControls();
+      return;
+    }
+    try {
+      const status = await fetchJSON(
+        `/api/inference/owners/${encodeURIComponent(selectedInferenceEngine)}`,
+        { timeout: 10000 }
+      );
+      renderOwnerStatus(status);
+    } catch (error) {
+      renderOwnerStatus(null);
+      ownerRecognitionStatus.textContent = `${t("owner.loading")} ${error.message}`;
+      ownerRecognitionStatus.classList.add("is-error");
+      if (showErrors) showToast(error.message, "error");
+    }
+  }
+
+  function greetOwner(owner) {
+    if (!owner?.matched) return;
+    const now = Date.now();
+    const name = String(owner.name || ownerName?.value || "").trim();
+    if (name === lastGreetedOwner && now - lastOwnerGreetingAt < 60000) return;
+    lastGreetedOwner = name;
+    lastOwnerGreetingAt = now;
+    const message = owner.message || t("owner.greeting", { name });
+    showToast(message);
+    if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function") {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(message);
+        utterance.lang = getLanguage() === "en" ? "en-US" : "zh-CN";
+        utterance.rate = 1.08;
+        utterance.pitch = 1;
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {
+        // Text toast remains available when speech synthesis is blocked.
+      }
+    }
+  }
+
+  function updateOwnerIdentity(payload) {
+    const owner = payload?.owner;
+    const statusOwner = document.getElementById("statusOwner");
+    if (!statusOwner) return null;
+    if (!payload?.owner_enabled) {
+      lastOwnerMatch = null;
+      statusOwner.textContent = t("owner.disabledStatus");
+      return null;
+    }
+    if (owner?.matched) {
+      lastOwnerMatch = { ...owner, ownerConfirmed: true };
+      statusOwner.textContent = t("owner.recognized", { name: owner.name || ownerName?.value || "" });
+      greetOwner(owner);
+      return lastOwnerMatch;
+    }
+    lastOwnerMatch = owner || null;
+    if (Number(owner?.registered) === 0) {
+      statusOwner.textContent = t("owner.notRegistered");
+    } else if (!owner?.detected || owner?.reason === "no_person" || owner?.reason === "face_not_found") {
+      statusOwner.textContent = t("owner.waitingEntry");
+    } else {
+      statusOwner.textContent = t("owner.unknown");
+    }
+    return null;
+  }
+
+  async function normalizeOwnerPhoto(file) {
+    if (file.type && !file.type.startsWith("image/")) {
+      throw new Error(t("owner.photoHelp"));
+    }
+    let source;
+    let objectURL = "";
+    if (typeof createImageBitmap === "function") {
+      try {
+        source = await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch (_) {
+        source = null;
+      }
+    }
+    if (!source && typeof Image === "function") {
+      objectURL = URL.createObjectURL(file);
+      source = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error(t("owner.photoHelp")));
+        image.src = objectURL;
+      });
+    }
+    if (!source) throw new Error(t("owner.photoHelp"));
+    const sourceWidth = source.width || source.naturalWidth;
+    const sourceHeight = source.height || source.naturalHeight;
+    if (!sourceWidth || !sourceHeight) throw new Error(t("owner.photoHelp"));
+    const scale = Math.min(1, 1600 / Math.max(sourceWidth, sourceHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+    canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error(t("owner.photoHelp"));
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (source.close) source.close();
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    if (!blob) throw new Error(t("owner.photoHelp"));
+    return blob;
+  }
+
+  async function uploadOwnerPhotoFile(file) {
+    if (!file || selectedInferenceEngine !== "cpu") {
+      showToast(t("owner.noCPU"), "error");
+      return;
+    }
+    if (ownerUploadInProgress) {
+      showToast(t("owner.uploading"), "error");
+      return;
+    }
+    ownerUploadInProgress = true;
+    const uploadGeneration = ++ownerUploadGeneration;
+    if (file.size > 32 * 1024 * 1024) {
+      showToast(t("owner.uploadFailed", { detail: "32 MB" }), "error");
+      return;
+    }
+    pauseInferenceForOwnerUpload();
+    setOwnerUploadEnabled(false);
+    ownerRecognitionStatus.textContent = t("owner.uploading");
+    ownerRecognitionStatus.classList.remove("is-error");
+    try {
+      const name = String(ownerName?.value || "").trim() || "主人";
+      const photo = await normalizeOwnerPhoto(file);
+      if (photo.size > 16 * 1024 * 1024) {
+        throw new Error("16 MB");
+      }
+      const response = await fetch(
+        `/api/inference/owners/${encodeURIComponent(selectedInferenceEngine)}?name=${encodeURIComponent(name)}`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "image/jpeg",
+            "Cache-Control": "no-store",
+          },
+          body: photo,
+        }
+      );
+      let payload = null;
+      try { payload = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(payload?.error || response.statusText);
+      showToast(t("owner.uploadSuccess"));
+      await loadOwnerStatus();
+    } catch (error) {
+      ownerRecognitionStatus.textContent = t("owner.uploadFailed", { detail: error.message });
+      ownerRecognitionStatus.classList.add("is-error");
+      showToast(ownerRecognitionStatus.textContent, "error");
+    } finally {
+      ownerUploadInProgress = false;
+      setOwnerUploadEnabled(true);
+      if (ownerPhotoInput) ownerPhotoInput.value = "";
+      setTimeout(() => {
+        if (ownerUploadGeneration === uploadGeneration && !ownerUploadInProgress) {
+          restartInference();
+        }
+      }, 2000);
+    }
+  }
+
+  async function clearOwnerSamples() {
+    if (ownerUploadInProgress) {
+      showToast(t("owner.uploading"), "error");
+      return;
+    }
+    if (selectedInferenceEngine !== "cpu" || !window.confirm(t("owner.clearConfirm"))) return;
+    clearOwnerPhotos.disabled = true;
+    ownerRecognitionStatus.textContent = t("owner.clearing");
+    try {
+      const response = await fetch(
+        `/api/inference/owners/${encodeURIComponent(selectedInferenceEngine)}`,
+        { method: "DELETE", credentials: "same-origin" }
+      );
+      let payload = null;
+      try { payload = await response.json(); } catch (_) {}
+      if (!response.ok) throw new Error(payload?.error || response.statusText);
+      showToast(t("owner.clearSuccess"));
+      lastOwnerStatus = null;
+      await loadOwnerStatus();
+    } catch (error) {
+      ownerRecognitionStatus.textContent = t("owner.uploadFailed", { detail: error.message });
+      ownerRecognitionStatus.classList.add("is-error");
+    } finally {
+      updateOwnerControls();
+    }
+  }
+
   function clearDetectionOverlay() {
     lastDetections = [];
     lastDetectionCount = 0;
+    lastOwnerMatch = null;
+    lastOwnerBox = null;
+    lastOwnerBoxUntil = 0;
+    clearTimeout(ownerBoxTimer);
+    ownerBoxTimer = null;
     if (detectionOverlay) {
       const context = detectionOverlay.getContext("2d");
       context?.clearRect(0, 0, detectionOverlay.width, detectionOverlay.height);
@@ -112,6 +389,10 @@
 
   function drawDetectionBoxes(detections = []) {
     if (!detectionOverlay) return;
+    const allDetections = Array.isArray(detections) ? [...detections] : [];
+    if (lastOwnerBox && Date.now() < lastOwnerBoxUntil) {
+      allDetections.push(lastOwnerBox);
+    }
     const width = Math.max(1, Math.round(viewer.clientWidth));
     const height = Math.max(1, Math.round(viewer.clientHeight));
     if (detectionOverlay.width !== width || detectionOverlay.height !== height) {
@@ -121,7 +402,7 @@
     const context = detectionOverlay.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, width, height);
-    if (!stream.naturalWidth || !stream.naturalHeight || !Array.isArray(detections)) return;
+    if (!stream.naturalWidth || !stream.naturalHeight) return;
 
     const imageAspect = stream.naturalWidth / stream.naturalHeight;
     const viewAspect = width / height;
@@ -148,7 +429,7 @@
     context.font = "700 12px ui-sans-serif, sans-serif";
     context.textBaseline = "top";
 
-    detections.forEach((item) => {
+    allDetections.forEach((item) => {
       const left = Number(item.left ?? item.x1);
       const top = Number(item.top ?? item.y1);
       const right = Number(item.right ?? item.x2);
@@ -158,13 +439,15 @@
       const y = offsetY + Math.min(top, bottom) * drawHeight;
       const boxWidth = Math.max(2, Math.abs(right - left) * drawWidth);
       const boxHeight = Math.max(2, Math.abs(bottom - top) * drawHeight);
+      const isOwner = item.owner === true;
       const isPerson = String(item.label || "").toLowerCase().includes("person") ||
         Number(item.class_id) === 0;
-      const color = isPerson ? "#b8df86" : "#f0bd67";
+      const color = isOwner ? (item.ownerConfirmed ? "#63e6a7" : "#f0bd67") : (isPerson ? "#b8df86" : "#f0bd67");
       context.strokeStyle = color;
       context.fillStyle = color;
       context.strokeRect(x, y, boxWidth, boxHeight);
-      const label = `${item.label || t("inference.person")} ${Math.round((Number(item.confidence) || 0) * 100)}%`;
+      const ownerLabel = item.ownerConfirmed ? t("owner.family") : t("owner.recognizing");
+      const label = `${isOwner ? ownerLabel : (item.label || t("inference.person"))} ${Math.round((Number(item.confidence) || 0) * 100)}%`;
       const labelWidth = context.measureText(label).width + 10;
       context.fillRect(x, Math.max(0, y - 18), labelWidth, 18);
       context.fillStyle = "#142018";
@@ -235,19 +518,84 @@
     }
   }
 
+  function applyOwnerBox(ownerMatch) {
+    clearTimeout(ownerBoxTimer);
+    ownerBoxTimer = null;
+    if (ownerMatch?.matched && Array.isArray(ownerMatch.box) && ownerMatch.box.length === 4) {
+      lastOwnerBox = {
+        left: ownerMatch.box[0],
+        top: ownerMatch.box[1],
+        right: ownerMatch.box[2],
+        bottom: ownerMatch.box[3],
+        confidence: ownerMatch.similarity,
+        label: t("owner.family"),
+        owner: true,
+        ownerConfirmed: true,
+      };
+      lastOwnerBoxUntil = Date.now() + 1500;
+      ownerBoxTimer = setTimeout(() => {
+        lastOwnerBox = null;
+        lastOwnerBoxUntil = 0;
+        drawDetectionBoxes(lastDetections);
+      }, 1500);
+    } else {
+      lastOwnerBox = null;
+      lastOwnerBoxUntil = 0;
+    }
+    drawDetectionBoxes(lastDetections);
+  }
+
+  async function recognizeOwnerFrame(blob, generation) {
+    if (!ownerRecognitionEnabled || selectedInferenceEngine !== "cpu" || ownerRecognitionBusy) return;
+    ownerRecognitionBusy = true;
+    const controller = new AbortController();
+    ownerRecognitionAbort = controller;
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(
+        `/api/inference/owners/${encodeURIComponent(selectedInferenceEngine)}/match`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "image/jpeg", "Cache-Control": "no-store" },
+          body: blob,
+          signal: controller.signal,
+        }
+      );
+      if (!response.ok) {
+        let detail = response.statusText;
+        try {
+          const failure = await response.json();
+          detail = failure.error || failure.detail || detail;
+        } catch (_) {}
+        throw new Error(detail || response.statusText);
+      }
+      const owner = await response.json();
+      if (generation !== inferenceGeneration) return;
+      const ownerMatch = updateOwnerIdentity({ owner_enabled: true, owner });
+      applyOwnerBox(ownerMatch);
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        document.getElementById("statusOwner").textContent = t("owner.unknown");
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (ownerRecognitionAbort === controller) ownerRecognitionAbort = null;
+      ownerRecognitionBusy = false;
+    }
+  }
+
   function updateInferenceRuntime(payload) {
     const detections = Array.isArray(payload?.detections) ? payload.detections : [];
-    const persons = detections.filter((item) =>
-      String(item.label || "").toLowerCase().includes("person") ||
-      Number(item.class_id) === 0
-    ).length;
+    const persons = detections.length;
     lastDetections = detections;
-    drawDetectionBoxes(detections);
+    drawDetectionBoxes(lastDetections);
     inferenceFrames += 1;
     const elapsed = Math.max(1, Date.now() - inferenceStartedAt);
     const latency = Number(payload?.inference_ms) || 0;
     const engine = selectedInferenceEngine.toUpperCase();
-    document.getElementById("statusPersons").textContent = formatPeople(persons);
+    document.getElementById("statusPersons").textContent = String(persons);
+    document.getElementById("statusTarget").textContent = targetLabel(payload?.target || selectedDetectionTarget);
     document.getElementById("statusAlert").textContent = t(
       persons > 0 ? "monitor.intrusion" : "monitor.allClear"
     );
@@ -295,7 +643,7 @@
       const engine = selectedInferenceEngine;
       const abortController = new AbortController();
       inferenceAbort = abortController;
-      const timeout = setTimeout(() => abortController.abort(), 8000);
+      const timeout = setTimeout(() => abortController.abort(), 50000);
       try {
         const maxSide = 960;
         const ratio = Math.min(1, maxSide / Math.max(stream.naturalWidth, stream.naturalHeight));
@@ -307,9 +655,16 @@
           inferenceFrameCanvas.toBlob(resolve, "image/jpeg", 0.76);
         });
         if (!blob) throw new Error(t("monitor.inferenceEmptyFrame"));
+        if (ownerRecognitionEnabled) {
+          recognizeOwnerFrame(blob, generation).catch(() => {});
+        }
         const confidence = Number(document.getElementById("confidence").value) || 0.4;
+        const modelQuery = selectedInferenceModel
+          ? `&model=${encodeURIComponent(selectedInferenceModel)}`
+          : "";
+        const targetQuery = `&target=${encodeURIComponent(selectedDetectionTarget)}`;
         const response = await fetch(
-          `/api/inference/detect/${encodeURIComponent(engine)}?confidence=${encodeURIComponent(confidence.toFixed(2))}`,
+          `/api/inference/detect/${encodeURIComponent(engine)}?confidence=${encodeURIComponent(confidence.toFixed(2))}${modelQuery}${targetQuery}`,
           {
             method: "POST",
             credentials: "same-origin",
@@ -370,8 +725,28 @@
     inferenceLastErrorAt = 0;
     clearDetectionOverlay();
     selectedInferenceEngine = localStorage.getItem(inferenceStorageKey()) || "none";
+    selectedInferenceModel = "";
+    selectedDetectionTarget = localStorage.getItem(detectionTargetStorageKey()) || "all";
+    ownerRecognitionEnabled = localStorage.getItem("farm.owner_recognition_enabled") !== "false";
+    if (ownerRecognitionEnabledInput) ownerRecognitionEnabledInput.checked = ownerRecognitionEnabled;
+    if (!["all", "chicken", "duck", "pig", "cow", "horse", "person"].includes(selectedDetectionTarget)) {
+      selectedDetectionTarget = "all";
+    }
+    if (detectionTarget) detectionTarget.value = selectedDetectionTarget;
     if (!["cpu", "npu", "gpu"].includes(selectedInferenceEngine)) {
       selectedInferenceEngine = "none";
+    }
+    if (selectedInferenceEngine !== "none") {
+      selectedInferenceModel =
+        localStorage.getItem(inferenceModelStorageKey(selectedInferenceEngine)) || "";
+    }
+    updateOwnerControls();
+    loadOwnerStatus();
+    document.getElementById("statusTarget").textContent = targetLabel(selectedDetectionTarget);
+    if (!ownerRecognitionEnabled) {
+      document.getElementById("statusOwner").textContent = t("owner.disabledStatus");
+    } else {
+      document.getElementById("statusOwner").textContent = t("owner.waitingEntry");
     }
     if (selectedInferenceEngine === "none") {
       document.getElementById("streamMeta").textContent = lastStatus?.detection_enabled === false
@@ -381,6 +756,7 @@
     }
     scheduleInference(0);
   }
+
 
   function setScale(nextScale, origin = null) {
     const scale = Math.min(3, Math.max(0.5, nextScale));
@@ -826,6 +1202,37 @@
     }
   }
 
+  ownerRecognitionEnabledInput?.addEventListener("change", () => {
+    ownerRecognitionEnabled = ownerRecognitionEnabledInput.checked;
+    localStorage.setItem("farm.owner_recognition_enabled", String(ownerRecognitionEnabled));
+    document.getElementById("statusOwner").textContent = ownerRecognitionEnabled
+      ? t("owner.waitingEntry")
+      : t("owner.disabledStatus");
+    restartInference();
+  });
+  detectionTarget?.addEventListener("change", () => {
+    selectedDetectionTarget = detectionTarget.value;
+    localStorage.setItem(detectionTargetStorageKey(), selectedDetectionTarget);
+    document.getElementById("statusTarget").textContent = targetLabel(selectedDetectionTarget);
+    document.getElementById("statusOwner").textContent = ownerRecognitionEnabled
+      ? t("owner.waitingEntry")
+      : t("owner.disabledStatus");
+    restartInference();
+  });
+  ownerPhotoInput?.addEventListener("change", () => {
+    const file = ownerPhotoInput.files?.[0];
+    if (!file) return;
+    if (ownerUploadInProgress) {
+      ownerPhotoInput.value = "";
+      showToast(t("owner.uploading"), "error");
+      return;
+    }
+    uploadOwnerPhotoFile(file).catch((error) => showToast(error.message, "error"));
+  });
+  clearOwnerPhotos?.addEventListener("click", () => {
+    clearOwnerSamples().catch((error) => showToast(error.message, "error"));
+  });
+
   rosTopicSelect.addEventListener("change", () => {
     const option = rosTopicSelect.selectedOptions[0];
     applyROSTopicButton.disabled = !rosTopicSelect.value || Boolean(option?.disabled);
@@ -840,6 +1247,11 @@
     loadCameras(event.detail?.cameraId || "");
   });
   window.addEventListener("farm:inferenceenginechange", (event) => {
+    if (!event.detail?.cameraId || event.detail.cameraId === cameraState.activeId) {
+      restartInference();
+    }
+  });
+  window.addEventListener("farm:inferencemodelchange", (event) => {
     if (!event.detail?.cameraId || event.detail.cameraId === cameraState.activeId) {
       restartInference();
     }
@@ -874,6 +1286,21 @@
       t(view.fit === "contain" ? "monitor.fit" : "monitor.fitBack");
     saveState.textContent = t(lastSaveState.key);
     saveState.className = lastSaveState.className;
+    document.getElementById("statusTarget").textContent = targetLabel(selectedDetectionTarget);
+    if (!ownerRecognitionEnabled) {
+      document.getElementById("statusOwner").textContent = t("owner.disabledStatus");
+    } else if (lastOwnerMatch?.matched) {
+      document.getElementById("statusOwner").textContent = t("owner.recognized", {
+        name: lastOwnerMatch.name || ownerName?.value || "",
+      });
+    } else if (Number(lastOwnerMatch?.registered) === 0) {
+      document.getElementById("statusOwner").textContent = t("owner.notRegistered");
+    } else if (lastOwnerMatch?.reason === "no_person") {
+      document.getElementById("statusOwner").textContent = t("owner.waitingEntry");
+    } else {
+      document.getElementById("statusOwner").textContent = t("owner.unknown");
+    }
+    renderOwnerStatus(lastOwnerStatus);
     updateCameraLabels();
     configureCameraMode(activeCamera());
     drawDetectionBoxes(lastDetections);
